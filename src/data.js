@@ -63,30 +63,30 @@ export const PROJECTS = [
     ],
     kv: [['Front end', 'React.js'], ['Back end', 'PHP · REST'], ['3rd party', 'e-Invoice provider API'], ['Runtime', 'Docker → Kubernetes']],
     steps: [
-      { title: 'Find the receipt', sub: 'Buyer keys in the receipt no.', desc: 'The buyer keys in the receipt number printed at the counter. The portal asks the backend for the POS sale and its line items.',
+      { title: 'Find the receipt', head: 'The buyer looks up their POS receipt', sub: 'Buyer keys in the receipt no.', desc: 'The buyer keys in the receipt number printed at the counter. The portal asks the backend for the POS sale and its line items.',
         msgs: [
           { f: 'b', t: 'p', label: 'Enter receipt no.', kind: 'req', info: 'Receipt number + outlet' },
           { f: 'p', t: 'a', label: 'GET /receipts/:no', kind: 'req', info: 'Look up the POS sale' },
           { f: 'a', t: 'p', label: '200 receipt', kind: 'resp', info: 'Items, tax, totals' },
         ] },
-      { title: 'Buyer details', sub: 'TIN and company info', desc: 'The buyer adds their tax and company details. The portal checks the form and sends a draft to the backend.',
+      { title: 'Buyer details', head: 'The buyer fills in their tax details', sub: 'TIN and company info', desc: 'The buyer adds their tax and company details. The portal checks the form and sends a draft to the backend.',
         msgs: [
           { f: 'b', t: 'p', label: 'TIN + company info', kind: 'data', info: 'Buyer identity fields' },
           { f: 'p', t: 'a', label: 'POST /einvoice', kind: 'data', info: 'Draft e-Invoice request' },
         ] },
-      { title: 'Send to provider', sub: 'Backend → 3rd-party API', desc: 'The PHP backend maps the receipt into the e-Invoice document format and sends it to the 3rd-party provider through its REST API, signed with the API key.',
+      { title: 'Send to provider', head: 'Your backend hands the invoice to the 3rd-party provider', sub: 'Backend → 3rd-party provider', desc: 'The PHP backend authenticates with the provider using its API key, maps the receipt into the e-Invoice document format and posts it to the provider’s REST API.',
         msgs: [
           { f: 'a', t: 'v', label: 'POST /documents', kind: 'api', info: 'Mapped e-Invoice document' },
           { f: 'v', t: 'a', label: '202 Accepted', kind: 'resp', info: 'Provider reference returned' },
         ] },
-      { title: 'Submit to LHDN', sub: 'Provider → MyInvois', desc: 'The provider gets an access token from LHDN, then submits the document to MyInvois. LHDN accepts it and returns a submission reference.',
+      { title: 'Submit to LHDN', head: 'The provider submits the invoice to LHDN', sub: 'Provider → MyInvois', desc: 'The provider gets an access token from LHDN, then submits the document to MyInvois. LHDN accepts it and returns a submission reference.',
         msgs: [
           { f: 'v', t: 'l', label: 'Token request', kind: 'auth', info: 'Provider signs in to LHDN' },
           { f: 'l', t: 'v', label: 'access_token', kind: 'auth', info: 'Short-lived token' },
           { f: 'v', t: 'l', label: 'Submit document', kind: 'api', info: 'e-Invoice document' },
           { f: 'l', t: 'v', label: 'Submission accepted', kind: 'api', info: 'Submission reference' },
         ] },
-      { title: 'Validated & delivered', sub: 'Buyer downloads the e-Invoice', desc: 'Once LHDN validates the document, the status flows back through the provider and the backend, and the buyer downloads the validated e-Invoice.',
+      { title: 'Validated & delivered', head: 'LHDN validates it and the buyer downloads it', sub: 'Buyer downloads the e-Invoice', desc: 'Once LHDN validates the document, the status flows back through the provider and the backend, and the buyer downloads the validated e-Invoice.',
         msgs: [
           { f: 'l', t: 'v', label: 'Valid', kind: 'resp', info: 'Validated document' },
           { f: 'v', t: 'a', label: 'Status: validated', kind: 'resp', info: 'Validated e-Invoice + QR' },
@@ -275,6 +275,31 @@ export const PROJECTS = [
     ],
   },
   {
+    id: 'tobizhr', cat: 'ERP', layers: [5, 3],
+    name: 'HR & Payroll (Yii2)', sub: 'Automated SOCSO, EPF, EIS, PCB',
+    org: 'Tobiz Network (freelance)', period: '2020 – 2022', role: 'Freelance programmer',
+    summary: 'Maintained and enhanced an HR system built on Yii2 and added payroll processing, with SOCSO, EPF, EIS and PCB contributions calculated automatically.',
+    impact: { value: '4', label: 'statutory contributions calculated automatically' },
+    stack: ['PHP', 'Yii2', 'MySQL'],
+    actors: [
+      { id: 'h', name: 'HR admin', sub: 'runs payroll' },
+      { id: 's', name: 'HR system', sub: 'Yii2' },
+      { id: 'p', name: 'Payroll module', sub: 'statutory rules' },
+    ],
+    kv: [['Framework', 'Yii2 · PHP'], ['Adds', 'Payroll processing'], ['Calculates', 'SOCSO · EPF · EIS · PCB']],
+    steps: [
+      { title: 'Run payroll', sub: 'HR starts the month', desc: 'HR runs payroll for the month from the HR system, which passes each employee’s salary data to the payroll module.',
+        msgs: [
+          { f: 'h', t: 's', label: 'Run payroll', kind: 'req', info: 'Month selected' },
+          { f: 's', t: 'p', label: 'Salary data', kind: 'data', info: 'Per employee' },
+        ] },
+      { title: 'Calculate', sub: 'Contributions worked out', desc: 'The payroll module calculates SOCSO, EPF, EIS and PCB automatically instead of by hand.',
+        msgs: [{ f: 'p', t: 's', label: 'SOCSO · EPF · EIS · PCB', kind: 'resp', info: 'Statutory amounts' }] },
+      { title: 'Review', sub: 'Payroll ready', desc: 'HR reviews the payroll summary with every contribution already worked out.',
+        msgs: [{ f: 's', t: 'h', label: 'Payroll summary', kind: 'resp', info: 'Net pay + contributions' }] },
+    ],
+  },
+  {
     id: 'bank', cat: 'INTEGRATION', layers: [5, 4],
     name: 'Bank & Statutory Files', sub: 'Bulk payment, SOCSO, PCB',
     org: 'Tunas Manja', period: '2012 – 2017', role: 'Integration with Finance, HR, eBanking',
@@ -379,43 +404,47 @@ export const PROJECTS = [
   },
 ]
 
+// Newest first, worded as in the résumé.
 export const CAREER = [
-  {
-    org: 'Tunas Manja Sdn Bhd', role: 'PHP Programmer', from: [2012, 8], to: [2017, 7], period: 'Sep 2012 – Aug 2017',
-    points: [
-      'Built and maintained internal and external websites with HTML and WordPress.',
-      'Developed an internal ticketing system that cut manual work by 70% and streamlined HOD approvals.',
-      'Upgraded four projects from PHP 5 to PHP 7: removed deprecated features, tuned performance, tested before deployment.',
-      'Improved reporting performance by 80% by optimising queries and joins on large datasets.',
-      'Simplified outlet receiving and stock take with a handheld, web-based PHP system.',
-      'Integrated online banking with eBanking, Finance and HR teams; bulk payment, SOCSO and PCB files cut processing time by 70%.',
-    ],
-  },
   {
     org: 'Allied Protocol Sdn Bhd', role: 'Unit Team Leader', from: [2017, 8], to: null, period: 'Sep 2017 – present',
     points: [
-      'Lead a unit of two teams, one on POS and one on ERP, from coordination to delivery.',
-      'Built the React front end of an e-Invoice system for Malaysia’s LHDN platform; deployed with Docker and Kubernetes.',
-      'Integrated PHP back ends with third-party RESTful APIs for LHDN e-Invoice.',
-      'Led a from-scratch rebuild of the ERP to serve multiple clients on a shared database with UAC: 80% more efficient.',
-      'Integrated TMG ERP transactions into AutoCount through APIs.',
-      'Maintain the TMG ERP and HR system (HR, time attendance, payroll), automating attendance and payroll calculations.',
-      'Designed a consolidated POS database covering nearly 80 outlets.',
-      'Integrated biometric attendance across 100 devices, removing third-party software costs.',
-      'Automated deployment of 8 cloud projects with GitLab CI/CD, Docker and Kubernetes: 80% faster.',
-      'Configured and maintain 10 on-prem Ubuntu environments; daily DB backups to client NAS.',
+      'Unit Team Leader over two teams, one on POS development and one on ERP systems: team coordination, project execution and delivery of both systems.',
+      'Built the front end of an e-Invoice system that integrates with Malaysia’s LHDN platform, letting buyers submit POS receipts as invoices. React.js, Docker and Kubernetes.',
+      'Integrated PHP back-end systems with third-party RESTful APIs for seamless communication with the LHDN e-Invoice platform.',
+      'Led a team building a new ERP from scratch to replace the old single-client (TMG) design. Multiple clients on a shared database, with user account control (UAC) and a new database architecture: 80% more efficient than the old system.',
+      'Prepared the integration of TMG ERP transactions into the AutoCount accounting system through APIs, cutting manual work and speeding up the process.',
+      'Maintain and enhance the TMG ERP: ongoing improvements, bug fixes and updates to meet client needs and optimise performance.',
+      'Maintain and enhance the TMG HR system (HR management, time attendance and payroll) in line with government standards; automated attendance and payroll calculations.',
+      'Designed and implemented a consolidated database for raw POS counter data, organised by outlet, counter and date, covering nearly 80 TMG outlets.',
+      'Integrated biometric attendance data with the HR system across 100 devices, removing the cost of third-party software.',
+      'Run daily database backups, stored on the client’s NAS for reliable data recovery.',
+      'Led and monitored a team of 4 with Kanban for continuous delivery as priorities changed.',
+      'Automated deployment of 8 cloud projects with GitLab CI/CD, Docker and Kubernetes, cutting deployment time by 80%.',
+      'Configured and maintain 10 on-premises Ubuntu servers for clients with Apache, PHP and MySQL.',
     ],
   },
   {
     org: 'Tobiz Network Sdn Bhd', role: 'Freelance Programmer', from: [2020, 0], to: [2022, 11], period: 'Jan 2020 – Dec 2022',
     points: [
-      'Maintained and enhanced an HR system on Yii2, adding payroll with automated SOCSO, EPF, EIS and PCB calculations.',
-      'Started and built 40% of a PHP ERP for a Tobiz client (paused when priorities shifted).',
+      'Maintained and enhanced an HR system on the Yii2 framework, adding payroll processing with automated SOCSO, EPF, EIS and PCB calculations.',
+      'Started and developed 40% of a PHP ERP for a Tobiz client. The project is on hold while priorities moved to other critical work.',
+    ],
+  },
+  {
+    org: 'Tunas Manja Sdn Bhd', role: 'PHP Programmer', from: [2012, 8], to: [2017, 7], period: 'Sep 2012 – Aug 2017',
+    points: [
+      'Developed and maintained internal and external websites with HTML and WordPress.',
+      'Developed an internal ticketing system that cut manual work by 70% and streamlined approvals by Heads of Department (HODs).',
+      'Upgraded four projects to PHP 7: removed deprecated features, optimised performance and ran full pre-deployment testing.',
+      'Improved reporting performance by 80% by optimising queries and joining large datasets efficiently.',
+      'Redesigned and simplified outlet receiving and stock take on handheld devices with a web-based PHP system.',
+      'Worked with the eBanking, Finance and HR teams to integrate online banking and generate bulk files for payment, SOCSO and PCB uploads, cutting errors and processing time by 70%.',
     ],
   },
   {
     org: 'Co-opbank Pertama', role: 'Freelance project', from: null, to: null, period: 'Freelance',
-    points: ['Built AMS, an audit issue tracking system that reduced paperwork and gave audit and compliance managers one place to track corrective actions.'],
+    points: ['Developed AMS (Audit Management System), an audit issue tracking system for internal use: less paperwork and manual work, and one place for audit and compliance managers to track issues and corrective actions.'],
   },
 ]
 
@@ -454,7 +483,19 @@ export const roleOf = (stage, id) => stage.zones[stage.at[id][1]][1]
 // a zone it sits in, and a position. Zones are drawn as soft blobs.
 export const STAGES = {
   einvoice: {
-    screen: { who: 'What the buyer sees', title: 'Your e-Invoice request', url: 'einvoice-portal / request' },
+    screen: {
+      who: 'What the buyer sees', title: 'Your e-Invoice request', url: 'einvoice-portal / request',
+      // per step: [when done, while running, before it starts]
+      items: [
+        ['Receipt R-10293 found', 'Finding receipt R-10293…', 'Find your receipt'],
+        ['Buyer details checked', 'Checking buyer details…', 'Add your details'],
+        ['Sent to e-Invoice provider', 'Sending to e-Invoice provider…', 'Send to e-Invoice provider'],
+        ['Submitted to LHDN', 'Submitting to LHDN…', 'Waiting for LHDN validation'],
+        ['e-Invoice ready to download', 'LHDN validating…', 'Download your e-Invoice'],
+      ],
+    },
+    track: 'Where the invoice is',
+    legend: { user: 'Buyer', you: 'My systems', ext: '3rd party', gov: 'LHDN' },
     zones: { shop: ['AT THE SHOP', 'user'], mine: ['MY SYSTEMS · ALLIED PROTOCOL', 'you'], third: ['3RD PARTY', 'ext'], gov: ['GOVERNMENT', 'gov'] },
     at: { b: ['shop', 'shop', 95, 225], p: ['phone', 'mine', 245, 115], a: ['server', 'mine', 385, 210], v: ['cloud', 'third', 520, 95], l: ['gov', 'gov', 648, 240] },
   },
@@ -487,6 +528,11 @@ export const STAGES = {
     screen: { who: 'What the admin sees', title: 'Client server health', url: 'ops / client-01' },
     zones: { admin: ['ADMIN', 'user'], site: ['CLIENT SITE', 'you'], nas: ['CLIENT BACKUP', 'ext'] },
     at: { a: ['laptop', 'admin', 120, 135], s: ['server', 'site', 350, 215], n: ['nas', 'nas', 590, 125] },
+  },
+  tobizhr: {
+    screen: { who: 'What HR sees', title: 'Payroll · this month', url: 'hr / payroll' },
+    zones: { hr: ['HR TEAM', 'user'], mine: ['MY SYSTEMS · TOBIZ HR', 'you'] },
+    at: { h: ['person', 'hr', 120, 205], s: ['browser', 'mine', 360, 110], p: ['payslip', 'mine', 575, 215] },
   },
   bank: {
     screen: { who: 'What finance sees', title: 'Payroll bank files', url: 'payroll / bank-files' },

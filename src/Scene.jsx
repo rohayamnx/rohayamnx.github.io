@@ -200,11 +200,26 @@ const ICONS = {
   ),
 }
 
-// A zone is a soft capsule around the actors that sit in it.
-const ZR = 64
-function zoneShape(pts) {
+// A zone is a soft hand-drawn blob around the actors that sit in it.
+const JIT = [1, 0.94, 1.04, 0.95, 1.03, 0.92, 1.05, 0.97]
+function blob(pts, seed) {
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1])
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2
+  const cy = (Math.min(...ys) + Math.max(...ys)) / 2 + 4
+  const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys)
+  const rx = w / 2 * 1.18 + 66, ry = h / 2 * 1.12 + 70
+  const P = JIT.map((_, k) => {
+    const ang = (k / 8) * Math.PI * 2 + seed * 0.35
+    const j = JIT[(k + seed) % 8]
+    return [cx + Math.cos(ang) * rx * j, cy + Math.sin(ang) * ry * j]
+  })
+  let d = `M${P[0][0].toFixed(1)} ${P[0][1].toFixed(1)}`
+  for (let i = 0; i < 8; i++) {
+    const p0 = P[(i + 7) % 8], p1 = P[i], p2 = P[(i + 1) % 8], p3 = P[(i + 2) % 8]
+    d += ` C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`
+  }
   const top = pts.reduce((t, p) => (p[1] < t[1] ? p : t), pts[0])
-  return { pts, label: [top[0], top[1] - ZR + 14] }
+  return { d, label: [pts.length > 1 ? cx : top[0], Math.min(...ys) - 58] }
 }
 
 // Curved link between two actors, always drawn from the lower index to the higher.
@@ -223,9 +238,9 @@ export default function Scene({ project, stage, flat, idx, onPick }) {
   const order = project.actors.map((a) => a.id)
   const pos = Object.fromEntries(order.map((id) => [id, [stage.at[id][2], stage.at[id][3]]]))
   const zoneKeys = Object.keys(stage.zones)
-  const zones = zoneKeys.map((k) => {
+  const zones = zoneKeys.map((k, i) => {
     const pts = order.filter((id) => stage.at[id][1] === k).map((id) => pos[id])
-    return { k, name: stage.zones[k][0], role: stage.zones[k][1], ...zoneShape(pts) }
+    return { k, name: stage.zones[k][0], role: stage.zones[k][1], ...blob(pts, i * 3 + 1) }
   })
 
   // one link per pair of actors that talk to each other
@@ -235,7 +250,7 @@ export default function Scene({ project, stage, flat, idx, onPick }) {
     const key = x + y
     if (!links[key]) {
       const n = Object.keys(links).length
-      links[key] = { key, x, y, ...link(pos[x], pos[y], n % 2 ? -34 : 34), state: 'todo' }
+      links[key] = { key, x, y, ...link(pos[x], pos[y], n % 2 ? -34 : 34), state: 'todo', step: m.step }
     }
     if (i < idx) links[key].state = 'done'
   })
@@ -259,22 +274,22 @@ export default function Scene({ project, stage, flat, idx, onPick }) {
 
   return (
     <svg className="scene" viewBox="0 0 720 330" role="img" aria-label={`Illustrated story of ${project.name}`}>
-      {zones.map((z) => {
-        const fill = mix(ROLES[z.role].c, 12)
-        return (
-          <g key={z.k} className="zone">
-            {z.pts.length > 1 && (
-              <path d={'M' + z.pts.map((p) => p.join(' ')).join(' L')} style={{ stroke: fill, strokeWidth: ZR * 2, strokeLinecap: 'round', strokeLinejoin: 'round', fill: 'none' }} />
-            )}
-            {z.pts.map((p, j) => <circle key={j} cx={p[0]} cy={p[1]} r={ZR} style={{ fill }} />)}
-          </g>
-        )
-      })}
+      {zones.map((z) => (
+        <path key={z.k} d={z.d} className="zone" style={{ fill: mix(ROLES[z.role].c, 13) }} />
+      ))}
       {zones.map((z) => (
         <text key={z.k} className="zl" x={z.label[0]} y={Math.max(12, z.label[1])} textAnchor="middle">{z.name}</text>
       ))}
       {Object.values(links).map((l) => (
         <path key={l.key} d={l.d} className={'link ' + l.state} />
+      ))}
+      {Object.values(links).filter((l) => l.state !== 'cur').map((l) => (
+        <g key={'m' + l.key} className={'mark ' + l.state} transform={`translate(${l.mid[0]} ${l.mid[1]})`}>
+          <circle r="10" />
+          {l.state === 'done'
+            ? <path d="M-4.5 0.5l3 3 6-7" />
+            : <text y="3.8" textAnchor="middle">{l.step + 1}</text>}
+        </g>
       ))}
       {project.actors.map((a) => {
         const [icon, zone, x, y] = stage.at[a.id]

@@ -40,8 +40,8 @@ function Header({ theme, setTheme, openPalette }) {
       <a className="brand" href="#top" aria-label="Rohaya Mohd Noor, home">
         <span className="logo" aria-hidden="true">RN</span>
         <span>
-          <b>ROHAYA <em>MOHD NOOR</em></b>
-          <small>SENIOR SOFTWARE ENGINEER</small>
+          <b>{PROFILE.name.toUpperCase()}</b>
+          <small>{PROFILE.title}</small>
         </span>
       </a>
       <button className="search" onClick={openPalette}>
@@ -50,7 +50,7 @@ function Header({ theme, setTheme, openPalette }) {
       <nav className="nav" aria-label="Sections">
         <a href="#explorer">Projects</a><a href="#career">Career</a><a href="#impact">Impact</a><a href="#skills">Skills</a><a href="#contact">Contact</a>
       </nav>
-      <div className="status"><i />OPEN TO OFFERS<small>{PROFILE.availability}</small></div>
+      <div className="status"><i />Open to offers · {PROFILE.availability}</div>
       <div className="themes" role="group" aria-label="Theme">
         <button className={theme === 'light' ? 'on' : ''} onClick={() => setTheme('light')} aria-label="Light theme">{I.sun}</button>
         <button className={theme === 'dark' ? 'on' : ''} onClick={() => setTheme('dark')} aria-label="Dark theme">{I.moon}</button>
@@ -62,10 +62,10 @@ function Header({ theme, setTheme, openPalette }) {
 /* ---------------- hero ---------------- */
 function Hero() {
   const stats = [
-    { v: `${YEARS}+`, l: 'years building' },
-    { v: PROJECTS.length, l: 'systems shown below' },
-    { v: '−80%', l: 'deployment time' },
-    { v: '2', l: 'teams led' },
+    { v: `${YEARS}+`, l: 'Years building' },
+    { v: PROJECTS.length, l: 'Systems shown below' },
+    { v: '−80%', l: 'Deployment time' },
+    { v: '2', l: 'Teams led' },
   ]
   return (
     <section className="hero" id="top">
@@ -97,7 +97,7 @@ function Sidebar({ cat, setCat, pid, selectProject, layer, setLayer, stepState, 
       <div className="tabs" role="tablist">
         {CATS.map((c) => (
           <button key={c} role="tab" aria-selected={cat === c} className={cat === c ? 'on' : ''} onClick={() => setCat(c)}>
-            {c}<span>{c === 'ALL' ? PROJECTS.length : PROJECTS.filter((p) => p.cat === c).length}</span>
+            {c === 'ALL' ? `All ${PROJECTS.length}` : c === 'DEVOPS' ? 'DevOps' : c === 'ERP' ? 'ERP' : c[0] + c.slice(1).toLowerCase()}
           </button>
         ))}
       </div>
@@ -113,9 +113,7 @@ function Sidebar({ cat, setCat, pid, selectProject, layer, setLayer, stepState, 
           return (
             <li key={p.id} className={(sel ? 'sel ' : '') + (dim ? 'dim' : '')}>
               <button className="pitem" onClick={() => selectProject(p.id)} aria-expanded={sel}>
-                <span className={'dot c-' + p.cat} />
                 <span className="pt"><b>{p.name}</b><small>{p.sub}</small></span>
-                <span className={'chev' + (sel ? ' down' : '')}>{I.chev}</span>
               </button>
               {sel && (
                 <ol className="steps">
@@ -143,9 +141,10 @@ function Sidebar({ cat, setCat, pid, selectProject, layer, setLayer, stepState, 
 /* ---------------- story (centre panel) ---------------- */
 const dotOf = (stage, id) => ROLES[roleOf(stage, id)].c
 
-function Story({ project, stage, flat, idx, lastOf, onActor, controls }) {
+function Story({ project, stage, flat, idx, lastOf, onActor }) {
   const m = flat[idx]
   const curStep = m ? m.step : -1
+  const item = (si, k) => stage.screen.items?.[si]?.[k] ?? project.steps[si].title + (k === 1 ? '…' : '')
   const s = m ? project.steps[m.step] : null
   const name = (id) => project.actors.find((a) => a.id === id).name
   return (
@@ -160,7 +159,7 @@ function Story({ project, stage, flat, idx, lastOf, onActor, controls }) {
               <ul>
                 {project.steps.map((st, si) => {
                   const state = si < curStep || (si === curStep && idx === lastOf[si]) ? 'd' : si === curStep ? 'a' : 'n'
-                  return <li key={si} className={state}><i>{state === 'd' && I.check}</i>{st.title}{state === 'a' ? '…' : ''}</li>
+                  return <li key={si} className={state} title={st.title}><i>{state === 'd' && I.check}</i>{item(si, state === 'd' ? 0 : state === 'a' ? 1 : 2)}</li>
                 })}
               </ul>
             </div>
@@ -168,7 +167,7 @@ function Story({ project, stage, flat, idx, lastOf, onActor, controls }) {
           <div className="cap" aria-live="polite">
             {m ? (
               <>
-                <b>{s.title}</b>
+                <b>{s.head || s.title}</b>
                 <p>{s.desc}</p>
                 <p className="who">
                   <span className="rd" style={{ background: dotOf(stage, m.f) }} />{name(m.f)}
@@ -186,16 +185,33 @@ function Story({ project, stage, flat, idx, lastOf, onActor, controls }) {
           </div>
         </div>
       </div>
-      <div className="lbl stagelbl"><span>Behind the scenes</span><span className="legend-inline">
-        {[...new Set(project.actors.map((a) => roleOf(stage, a.id)))].map((r) => (
-          <span key={r}><span className="rd" style={{ background: ROLES[r].c }} />{ROLES[r].label}</span>
-        ))}
-      </span></div>
+      <div className="lbl stagelbl"><span>{stage.track || 'Where the data is'}</span><span>Behind the scenes</span></div>
       <div className="stage">
         <Scene project={project} stage={stage} flat={flat} idx={idx} onPick={onActor} />
       </div>
-      {controls}
       <span className="sr">{m ? `${name(m.f)} to ${name(m.t)}: ${m.label}` : ''}</span>
+    </div>
+  )
+}
+
+function Systems({ project, stage, flat }) {
+  const zones = Object.entries(stage.zones)
+  return (
+    <div className="systems">
+      {zones.map(([k, [label, role]]) => (
+        <section key={k} className="zcard" style={{ '--c': ROLES[role].c }}>
+          <h4>{label}</h4>
+          {project.actors.filter((a) => stage.at[a.id][1] === k).map((a) => {
+            const out = flat.filter((m) => m.f === a.id)
+            return (
+              <div key={a.id} className="sys">
+                <b>{a.name}</b><small>{a.sub}</small>
+                <ul>{out.map((m, i) => <li key={i}><span>{m.label}</span> → {project.actors.find((x) => x.id === m.t).name}</li>)}</ul>
+              </div>
+            )
+          })}
+        </section>
+      ))}
     </div>
   )
 }
@@ -232,13 +248,16 @@ function Details({ project, stage, flat, idx, panel, setPanel }) {
           <h3 className="big">{s.title}</h3>
           <p className="lead">{s.sub}</p>
           <p className="txt">{s.desc}</p>
-          <div className="pcard" style={{ '--c': dotOf(stage, m.f) }}>
-            <div>{name(m.f)} → {name(m.t)}</div>
-            <code>{m.label}</code>
-            <small>{m.info} · action {idx + 1} of {flat.length}</small>
-          </div>
+          {flat.map((x, i) => (x.step === m.step && i <= idx) && (
+            <div key={i} className={'pcard' + (i === idx ? ' on' : '')} style={{ '--c': dotOf(stage, x.f) }}>
+              <div>{name(x.f)} → {name(x.t)}</div>
+              <code>{x.label}</code>
+              <small>{x.info}</small>
+            </div>
+          ))}
           <dl className="kv">
-            {project.kv.map(([k, v]) => <div key={k}><dt>{k.toUpperCase()}</dt><dd>{v}</dd></div>)}
+            <div><dt>My role</dt><dd>{project.role}</dd></div>
+            {project.kv.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
           </dl>
         </div>
       )}
@@ -247,25 +266,20 @@ function Details({ project, stage, flat, idx, panel, setPanel }) {
 }
 
 /* ---------------- what happens ---------------- */
-function Controls({ flat, idx, setIdx, playing, setPlaying, speed, setSpeed, reset, project, lastOf, jumpStep }) {
+function Controls({ flat, idx, setIdx, playing, setPlaying, project, lastOf, jumpStep }) {
   const curStep = flat[idx]?.step ?? -1
   return (
     <div className="ctrls">
-      <button className="cb" aria-label="Previous action" onClick={() => { setPlaying(false); setIdx((i) => Math.max(-1, i - 1)) }}>{I.prev}</button>
-      <button className="cb primary" onClick={() => setPlaying(!playing)}>{playing ? I.pause : I.play}{playing ? 'PAUSE' : 'PLAY'}</button>
-      <button className="cb" aria-label="Next action" onClick={() => { setPlaying(false); setIdx((i) => Math.min(flat.length - 1, i + 1)) }}>{I.next}</button>
+      <button className="cb sq" aria-label="Previous" onClick={() => { setPlaying(false); setIdx((i) => Math.max(-1, i - 1)) }}>{I.prev}</button>
+      <button className="cb sq primary" aria-label={playing ? 'Pause' : 'Play'} onClick={() => setPlaying(!playing)}>{playing ? I.pause : I.play}</button>
+      <button className="cb sq" aria-label="Next" onClick={() => { setPlaying(false); setIdx((i) => Math.min(flat.length - 1, i + 1)) }}>{I.next}</button>
       <div className="prog" role="group" aria-label="Jump to step">
         {project.steps.map((st, si) => (
           <button key={si} title={st.title} aria-label={`Step ${si + 1}: ${st.title}`}
             className={lastOf[si] <= idx ? 'd' : si === curStep ? 'a' : ''} onClick={() => jumpStep(si)} />
         ))}
       </div>
-      <button className="cb" onClick={reset}>{I.reset}<span className="hide-s">RESTART</span></button>
-      <label className="speed"><span className="sr">Speed</span>
-        <select value={speed} onChange={(e) => setSpeed(+e.target.value)}>
-          {[0.5, 1, 2, 3].map((s) => <option key={s} value={s}>{s}×</option>)}
-        </select>
-      </label>
+      <small className="hint">{playing ? 'Auto-play' : 'Paused'} · tap any station for details</small>
     </div>
   )
 }
@@ -282,27 +296,27 @@ function Flow({ project, stage, flat, idx, setIdx, setPlaying }) {
     } else el.scrollTo({ top: 0 })
   }, [idx])
   const used = [...new Set(project.actors.map((a) => roleOf(stage, a.id)))]
+  const lab = (r) => stage.legend?.[r] || ROLES[r].label
   const name = (id) => project.actors.find((a) => a.id === id).name
   return (
     <section className="panel flow" aria-label="What happens, step by step">
       <div className="fhead">
         <h2 className="ptitle">WHAT HAPPENS, STEP BY STEP</h2>
         <ul className="legend">
-          {used.map((r) => <li key={r} style={{ '--c': ROLES[r].c }}>{ROLES[r].label}</li>)}
+          {used.map((r) => <li key={r} style={{ '--c': ROLES[r].c }}>{lab(r)}</li>)}
           <li className="note">Illustrative flow</li>
         </ul>
       </div>
       <div className="tscroll" ref={sc}>
         <table className="ftable stack">
-          <thead><tr><th>NO.</th><th>STEP</th><th>FROM</th><th>TO</th><th>WHAT HAPPENS</th><th>DETAIL</th></tr></thead>
+          <thead><tr><th>NO.</th><th>WHO</th><th>WHAT HAPPENS</th><th>STEP</th><th>DETAIL</th></tr></thead>
           <tbody>
             {flat.slice(0, idx + 1).map((m, i) => (
               <tr key={i} className={i === idx ? 'cur' : ''} onClick={() => { setPlaying(false); setIdx(i) }}>
-                <td data-l="No."><span className="no" style={{ background: dotOf(stage, m.f) }}>{i + 1}</span></td>
-                <td data-l="Step">{project.steps[m.step].title}</td>
-                <td data-l="From"><span className="rd" style={{ background: dotOf(stage, m.f) }} />{name(m.f)}</td>
-                <td data-l="To"><span className="rd" style={{ background: dotOf(stage, m.t) }} />{name(m.t)}</td>
-                <td data-l="What happens">{m.info}</td>
+                <td data-l="No." className="muted code">{String(i + 1).padStart(2, '0')}</td>
+                <td data-l="Who"><span className="rd" style={{ background: dotOf(stage, m.f) }} />{name(m.f)} → {name(m.t)}</td>
+                <td data-l="What happens">{i === idx ? <b>{m.info}</b> : m.info}</td>
+                <td data-l="Step" className="muted">{project.steps[m.step].title}</td>
                 <td data-l="Detail" className="muted code">{m.label}</td>
               </tr>
             ))}
@@ -325,7 +339,7 @@ function SectionHead({ id, title, note }) {
 }
 
 function Career() {
-  const [open, setOpen] = useState(1)
+  const [open, setOpen] = useState(0)
   const spans = CAREER.map((c) => c.from ? monthsBetween(new Date(...c.from), c.to ? new Date(...c.to) : now) + 1 : 0)
   const max = Math.max(...spans)
   return (
@@ -495,7 +509,8 @@ export default function App() {
   const [layer, setLayer] = useState(null)
   const [idx, setIdx] = useState(-1)
   const [playing, setPlaying] = useState(!reduced)
-  const [speed, setSpeed] = useState(1)
+  const [speed] = useState(1)
+  const [view, setView] = useState('story')
   const [panel, setPanel] = useState('step')
   const [pal, setPal] = useState(false)
   const [toast, setToast] = useState('')
@@ -528,7 +543,6 @@ export default function App() {
     if (cur === si) return 'cur'
     return lastOf[si] <= idx ? 'done' : 'todo'
   }
-  const reset = () => { setIdx(-1); setPlaying(true) }
 
   const say = (t) => { setToast(t); setTimeout(() => setToast(''), 2200) }
   const copy = (text, msg) => {
@@ -564,17 +578,21 @@ export default function App() {
         <Sidebar cat={cat} setCat={setCat} pid={pid} selectProject={selectProject} layer={layer} setLayer={setLayer} stepState={stepState} jumpStep={jumpStep} />
         <section className="panel center" aria-label="Story">
           <div className="ctool">
-            <p className="ctitle">STORY</p>
+            <div className="seg" role="tablist">
+              <button role="tab" aria-selected={view === 'story'} className={view === 'story' ? 'on' : ''} onClick={() => setView('story')}>Story</button>
+              <button role="tab" aria-selected={view === 'sys'} className={view === 'sys' ? 'on' : ''} onClick={() => setView('sys')}>Systems</button>
+            </div>
             <p className="cnote"><b>{project.name}</b> · {project.org} · {project.period}</p>
           </div>
-          <Story project={project} stage={stage} flat={flat} idx={idx} lastOf={lastOf}
+          {view === 'sys' ? <Systems project={project} stage={stage} flat={flat} /> : <Story project={project} stage={stage} flat={flat} idx={idx} lastOf={lastOf}
             onActor={(id) => {
               const i = flat.findIndex((m, k) => k > idx && (m.f === id || m.t === id))
               const j = i >= 0 ? i : flat.findIndex((m) => m.f === id || m.t === id)
               if (j >= 0) { setPlaying(false); setIdx(j); setPanel('step') }
             }}
-            controls={<Controls flat={flat} idx={idx} setIdx={(f) => { setIdx(f); setPanel('step') }} playing={playing} setPlaying={setPlaying}
-              speed={speed} setSpeed={setSpeed} reset={reset} project={project} lastOf={lastOf} jumpStep={jumpStep} />} />
+          />}
+          <Controls flat={flat} idx={idx} setIdx={(f) => { setIdx(f); setPanel('step') }} playing={playing} setPlaying={setPlaying}
+            project={project} lastOf={lastOf} jumpStep={jumpStep} />
         </section>
         <Details project={project} stage={stage} flat={flat} idx={idx} panel={panel} setPanel={setPanel} />
         <Flow project={project} stage={stage} flat={flat} idx={idx} setIdx={(f) => { setIdx(f); setPanel('step') }} setPlaying={setPlaying} />
