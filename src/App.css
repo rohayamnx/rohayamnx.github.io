@@ -9,7 +9,7 @@ LAYOUT  3-column explorer, step table beneath, then career, impact, skills, cont
 */
 :root {
   color-scheme: light;
-  --bg: #eef2f9; --panel: #ffffff; --panel2: #f6f8fd; --ink: #0a1f4d; --muted: #5a6a8c; --line: #d5ddec;
+  --bg: #fdfdfe; --panel: #ffffff; --panel2: #f6f8fd; --ink: #0a1f4d; --muted: #5a6a8c; --line: #d5ddec;
   --blue: #0b47d1; --green: #0f9d58; --amber: #e39a0b; --teal: #0796a0; --purple: #6d4fe0; --rose: #d63c72;
   --sel: #e9f0ff; --selred: #fff3f2; --selredline: #e04b4b; --shadow: 0 1px 0 rgba(10,31,77,.04);
   --dev: #0a1f4d; --scr: #ffffff; --r: 14px;
@@ -18,7 +18,7 @@ LAYOUT  3-column explorer, step table beneath, then career, impact, skills, cont
 }
 :root[data-theme=dark] {
   color-scheme: dark;
-  --bg: #060b18; --panel: #0b1430; --panel2: #0f1a3b; --ink: #e5ecff; --muted: #8b9ac0; --line: #1d2b55;
+  --bg: #0b1020; --panel: #0b1430; --panel2: #0f1a3b; --ink: #e5ecff; --muted: #8b9ac0; --line: #1d2b55;
   --blue: #4f82ff; --green: #2bc47a; --amber: #f5b53d; --teal: #22c3cc; --purple: #9a83ff; --rose: #ff6b9d;
   --sel: #13245a; --selred: #2a1520; --selredline: #ff6b6b;
   --dev: #2a3d72; --scr: #dfe7fb;

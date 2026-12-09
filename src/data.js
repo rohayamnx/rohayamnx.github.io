@@ -35,13 +35,13 @@ export const ROLES = {
 
 // Skill groups. Projects list the groups they use in `layers`.
 export const LAYERS = [
-  { n: 7, name: 'Leadership', short: 'LEAD', items: ['Unit team lead (2 teams)', 'Agile · Kanban', 'Project management', 'Stakeholder management', 'Requirements gathering'] },
+  { n: 7, name: 'Leadership', short: 'LEAD', items: ['Unit team lead (2 teams)', 'Agile · Kanban', 'Project management', 'Stakeholder management', 'Requirements gathering', 'Trello', 'ClickUp', 'Mattermost'] },
   { n: 6, name: 'Front end', short: 'UI', items: ['React.js', 'JavaScript', 'HTML / CSS', 'WordPress', 'Adobe Photoshop'] },
   { n: 5, name: 'Back end', short: 'APP', items: ['PHP 5 → 7', 'Laravel', 'Yii2', 'ERP solutioning', 'HR & payroll logic'] },
   { n: 4, name: 'Integration', short: 'API', items: ['RESTful APIs', 'LHDN e-Invoice', 'AutoCount', 'Biometric devices', 'Bank bulk files', 'Postman'] },
   { n: 3, name: 'Data', short: 'DB', items: ['MySQL', 'Query optimisation', 'Multi-tenant schema', 'Daily backups to NAS'] },
-  { n: 2, name: 'Delivery', short: 'CI/CD', items: ['GitLab CI/CD', 'Docker', 'Kubernetes', 'Git · GitHub', 'SIT & UAT'] },
-  { n: 1, name: 'Infrastructure', short: 'INFRA', items: ['Linux Ubuntu', 'Apache', 'Nginx', 'Alibaba Cloud', 'Shell scripting', 'Cron jobs'] },
+  { n: 2, name: 'Delivery', short: 'CI/CD', items: ['GitLab CI/CD', 'Docker', 'Kubernetes', 'Git', 'GitLab', 'GitHub', 'SIT & UAT'] },
+  { n: 1, name: 'Infrastructure', short: 'INFRA', items: ['Linux Ubuntu', 'Apache', 'Nginx', 'Alibaba Cloud', 'Shell scripting', 'Cron jobs', 'Windows'] },
 ]
 
 export const CATS = ['ALL', 'ERP', 'INTEGRATION', 'DEVOPS', 'WEB']
@@ -475,7 +475,6 @@ export const CERTS = [
   { title: 'E-Invoicing Online Training', where: 'Animal Medical Centre Sdn Bhd', year: 'Jun 2024' },
 ]
 
-export const TOOLS = ['Postman', 'Trello', 'ClickUp', 'Mattermost', 'GitLab', 'GitHub', 'Windows', 'Photoshop']
 
 export const roleOf = (stage, id) => stage.zones[stage.at[id][1]][1]
 

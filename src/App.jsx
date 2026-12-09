@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react'
 import {
-  PROFILE, PROJECTS, LAYERS, CATS, CAREER, DELTAS, SCALE, EDUCATION, CERTS, TOOLS, ROLES, STAGES, roleOf,
+  PROFILE, PROJECTS, LAYERS, CATS, CAREER, DELTAS, SCALE, EDUCATION, CERTS, ROLES, STAGES, roleOf,
 } from './data'
 import Scene from './Scene'
 import './App.css'
@@ -407,7 +407,6 @@ function Skills({ layer, setLayer }) {
           )
         })}
       </ul>
-      <p className="tools"><b>ALSO USE</b> {TOOLS.join(' · ')}</p>
     </section>
   )
 }
