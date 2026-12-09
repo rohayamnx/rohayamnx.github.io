@@ -17,14 +17,23 @@ export const PROFILE = {
 }
 
 export const KINDS = {
-  req: { label: 'Request', c: 'var(--blue)' },
-  auth: { label: 'Auth', c: 'var(--amber)' },
-  data: { label: 'Data', c: 'var(--green)' },
-  api: { label: 'API call', c: 'var(--teal)' },
-  resp: { label: 'Response', c: 'var(--purple)' },
-  ops: { label: 'Ops', c: 'var(--rose)' },
+  req: { label: 'Action' },
+  auth: { label: 'Sign-in' },
+  data: { label: 'Data' },
+  api: { label: 'API call' },
+  resp: { label: 'Reply' },
+  ops: { label: 'Automation' },
 }
 
+// Who is who in the stories. Colours come from App.css.
+export const ROLES = {
+  user: { label: 'People', c: 'var(--r-user)' },
+  you: { label: 'My systems', c: 'var(--r-you)' },
+  ext: { label: '3rd party', c: 'var(--r-ext)' },
+  gov: { label: 'Government', c: 'var(--r-gov)' },
+}
+
+// Skill groups. Projects list the groups they use in `layers`.
 export const LAYERS = [
   { n: 7, name: 'Leadership', short: 'LEAD', items: ['Unit team lead (2 teams)', 'Agile · Kanban', 'Project management', 'Stakeholder management', 'Requirements gathering'] },
   { n: 6, name: 'Front end', short: 'UI', items: ['React.js', 'JavaScript', 'HTML / CSS', 'WordPress', 'Adobe Photoshop'] },
@@ -40,46 +49,49 @@ export const CATS = ['ALL', 'ERP', 'INTEGRATION', 'DEVOPS', 'WEB']
 export const PROJECTS = [
   {
     id: 'einvoice', cat: 'INTEGRATION', layers: [6, 5, 4, 2],
-    name: 'e-Invoice Gateway', sub: 'POS receipts → LHDN e-Invoice',
+    name: 'e-Invoice Gateway', sub: 'POS receipt → 3rd-party provider → LHDN',
     org: 'Allied Protocol', period: '2024', role: 'Front-end build + PHP integration',
-    summary: 'Lets a buyer turn a POS receipt into a validated e-Invoice on Malaysia’s LHDN platform. I built the React front end and the PHP back-end integration with LHDN’s RESTful APIs, deployed on Docker and Kubernetes.',
+    summary: 'Lets a buyer turn a POS receipt into a validated e-Invoice on Malaysia’s LHDN platform. I built the React front end and the PHP back end that integrates with a 3rd-party e-Invoice provider’s RESTful API, which submits to LHDN. Deployed on Docker and Kubernetes.',
     impact: { value: 'LHDN', label: 'compliant e-Invoice from any POS receipt' },
     stack: ['React.js', 'PHP', 'REST', 'Docker', 'Kubernetes'],
     actors: [
-      { id: 'b', name: 'Buyer', sub: 'browser' },
+      { id: 'b', name: 'Buyer', sub: 'at the POS counter' },
       { id: 'p', name: 'e-Invoice Portal', sub: 'React' },
-      { id: 'a', name: 'Middleware', sub: 'PHP API' },
-      { id: 'l', name: 'LHDN', sub: 'e-Invoice API' },
+      { id: 'a', name: 'Your backend', sub: 'PHP API' },
+      { id: 'v', name: '3rd-party provider', sub: 'e-Invoice API' },
+      { id: 'l', name: 'LHDN', sub: 'MyInvois' },
     ],
-    kv: [['Front end', 'React.js'], ['Back end', 'PHP · REST'], ['Runtime', 'Docker → Kubernetes']],
+    kv: [['Front end', 'React.js'], ['Back end', 'PHP · REST'], ['3rd party', 'e-Invoice provider API'], ['Runtime', 'Docker → Kubernetes']],
     steps: [
-      { title: 'Receipt lookup', sub: 'Buyer finds their POS receipt', desc: 'The buyer keys in the receipt number printed at the counter. The portal asks the middleware for the receipt and its line items.',
+      { title: 'Find the receipt', sub: 'Buyer keys in the receipt no.', desc: 'The buyer keys in the receipt number printed at the counter. The portal asks the backend for the POS sale and its line items.',
         msgs: [
           { f: 'b', t: 'p', label: 'Enter receipt no.', kind: 'req', info: 'Receipt number + outlet' },
-          { f: 'p', t: 'a', label: 'GET /receipts/:no', kind: 'req', info: 'Look up POS transaction' },
+          { f: 'p', t: 'a', label: 'GET /receipts/:no', kind: 'req', info: 'Look up the POS sale' },
           { f: 'a', t: 'p', label: '200 receipt', kind: 'resp', info: 'Items, tax, totals' },
         ] },
-      { title: 'Buyer details', sub: 'Who the invoice is for', desc: 'The buyer adds their tax and company details. The portal validates the form and sends a draft to the middleware.',
+      { title: 'Buyer details', sub: 'TIN and company info', desc: 'The buyer adds their tax and company details. The portal checks the form and sends a draft to the backend.',
         msgs: [
           { f: 'b', t: 'p', label: 'TIN + company info', kind: 'data', info: 'Buyer identity fields' },
-          { f: 'p', t: 'a', label: 'POST /einvoice', kind: 'data', info: 'Draft e-Invoice payload' },
+          { f: 'p', t: 'a', label: 'POST /einvoice', kind: 'data', info: 'Draft e-Invoice request' },
         ] },
-      { title: 'Authenticate', sub: 'Middleware gets a token', desc: 'Before calling LHDN, the PHP middleware obtains an access token as the taxpayer system.',
+      { title: 'Send to provider', sub: 'Backend → 3rd-party API', desc: 'The PHP backend maps the receipt into the e-Invoice document format and sends it to the 3rd-party provider through its REST API, signed with the API key.',
         msgs: [
-          { f: 'a', t: 'l', label: 'Token request', kind: 'auth', info: 'Client credentials' },
-          { f: 'l', t: 'a', label: 'access_token', kind: 'auth', info: 'Short-lived bearer token' },
+          { f: 'a', t: 'v', label: 'POST /documents', kind: 'api', info: 'Mapped e-Invoice document' },
+          { f: 'v', t: 'a', label: '202 Accepted', kind: 'resp', info: 'Provider reference returned' },
         ] },
-      { title: 'Submit document', sub: 'Invoice goes to LHDN', desc: 'The middleware maps the receipt into LHDN’s document format and submits it through the RESTful API.',
+      { title: 'Submit to LHDN', sub: 'Provider → MyInvois', desc: 'The provider gets an access token from LHDN, then submits the document to MyInvois. LHDN accepts it and returns a submission reference.',
         msgs: [
-          { f: 'a', t: 'l', label: 'Submit document', kind: 'api', info: 'e-Invoice document' },
-          { f: 'l', t: 'a', label: 'Submission accepted', kind: 'api', info: 'Submission reference' },
+          { f: 'v', t: 'l', label: 'Token request', kind: 'auth', info: 'Provider signs in to LHDN' },
+          { f: 'l', t: 'v', label: 'access_token', kind: 'auth', info: 'Short-lived token' },
+          { f: 'v', t: 'l', label: 'Submit document', kind: 'api', info: 'e-Invoice document' },
+          { f: 'l', t: 'v', label: 'Submission accepted', kind: 'api', info: 'Submission reference' },
         ] },
-      { title: 'Validate & deliver', sub: 'Buyer gets the e-Invoice', desc: 'Once LHDN validates the document, the middleware tells the portal and the buyer can download the validated e-Invoice.',
+      { title: 'Validated & delivered', sub: 'Buyer downloads the e-Invoice', desc: 'Once LHDN validates the document, the status flows back through the provider and the backend, and the buyer downloads the validated e-Invoice.',
         msgs: [
-          { f: 'a', t: 'l', label: 'Get status', kind: 'api', info: 'Poll validation result' },
-          { f: 'l', t: 'a', label: 'Valid', kind: 'resp', info: 'Validated document' },
+          { f: 'l', t: 'v', label: 'Valid', kind: 'resp', info: 'Validated document' },
+          { f: 'v', t: 'a', label: 'Status: validated', kind: 'resp', info: 'Validated e-Invoice + QR' },
           { f: 'a', t: 'p', label: 'e-Invoice ready', kind: 'resp', info: 'Status → portal' },
-          { f: 'p', t: 'b', label: 'Download e-Invoice', kind: 'resp', info: 'Buyer receives invoice' },
+          { f: 'p', t: 'b', label: 'Download e-Invoice', kind: 'resp', info: 'Buyer receives the invoice' },
         ] },
     ],
   },
@@ -435,3 +447,65 @@ export const CERTS = [
 ]
 
 export const TOOLS = ['Postman', 'Trello', 'ClickUp', 'Mattermost', 'GitLab', 'GitHub', 'Windows', 'Photoshop']
+
+export const roleOf = (stage, id) => stage.zones[stage.at[id][1]][1]
+
+// 2D story scenes. Canvas is 720 × 330. Each actor gets a picture (icon),
+// a zone it sits in, and a position. Zones are drawn as soft blobs.
+export const STAGES = {
+  einvoice: {
+    screen: { who: 'What the buyer sees', title: 'Your e-Invoice request', url: 'einvoice-portal / request' },
+    zones: { shop: ['AT THE SHOP', 'user'], mine: ['MY SYSTEMS · ALLIED PROTOCOL', 'you'], third: ['3RD PARTY', 'ext'], gov: ['GOVERNMENT', 'gov'] },
+    at: { b: ['shop', 'shop', 95, 225], p: ['phone', 'mine', 245, 115], a: ['server', 'mine', 385, 210], v: ['cloud', 'third', 520, 95], l: ['gov', 'gov', 648, 240] },
+  },
+  erp: {
+    screen: { who: 'What the user sees', title: 'ERP · Sales module', url: 'erp / sales' },
+    zones: { client: ['ANY CLIENT COMPANY', 'user'], mine: ['MY SYSTEMS · ERP', 'you'] },
+    at: { u: ['person', 'client', 110, 210], e: ['browser', 'mine', 300, 110], c: ['lock', 'mine', 455, 220], d: ['db', 'mine', 605, 115] },
+  },
+  autocount: {
+    screen: { who: 'What finance sees', title: 'AutoCount sync log', url: 'erp / sync-log' },
+    zones: { mine: ['MY SYSTEMS · TMG ERP', 'you'], acc: ['ACCOUNTING', 'ext'] },
+    at: { e: ['server', 'mine', 130, 200], s: ['clock', 'mine', 330, 110], k: ['book', 'acc', 575, 205] },
+  },
+  pos: {
+    screen: { who: 'What head office sees', title: 'Outlet sales report', url: 'reports / outlets' },
+    zones: { out: ['~80 OUTLETS', 'user'], mine: ['MY SYSTEMS', 'you'], hq: ['HEAD OFFICE', 'user'] },
+    at: { c: ['pos', 'out', 100, 205], i: ['server', 'mine', 285, 110], d: ['db', 'mine', 425, 225], r: ['chart', 'hq', 615, 120] },
+  },
+  bio: {
+    screen: { who: 'What HR sees', title: 'Attendance & payroll', url: 'hr / payroll' },
+    zones: { dev: ['100 DEVICES ON SITE', 'ext'], mine: ['MY SYSTEMS · HR', 'you'] },
+    at: { v: ['finger', 'dev', 115, 205], h: ['browser', 'mine', 355, 110], p: ['payslip', 'mine', 565, 215] },
+  },
+  cicd: {
+    screen: { who: 'What the developer sees', title: 'Pipeline #142', url: 'gitlab / pipelines' },
+    zones: { dev: ['DEVELOPER', 'user'], ci: ['PIPELINE', 'you'], cloud: ['CLOUD CLUSTER', 'you'] },
+    at: { d: ['laptop', 'dev', 100, 215], g: ['gear', 'ci', 265, 110], r: ['box', 'ci', 405, 225], k: ['wheel', 'cloud', 605, 140] },
+  },
+  servers: {
+    screen: { who: 'What the admin sees', title: 'Client server health', url: 'ops / client-01' },
+    zones: { admin: ['ADMIN', 'user'], site: ['CLIENT SITE', 'you'], nas: ['CLIENT BACKUP', 'ext'] },
+    at: { a: ['laptop', 'admin', 120, 135], s: ['server', 'site', 350, 215], n: ['nas', 'nas', 590, 125] },
+  },
+  bank: {
+    screen: { who: 'What finance sees', title: 'Payroll bank files', url: 'payroll / bank-files' },
+    zones: { office: ['FINANCE & HR', 'user'], mine: ['MY SYSTEMS', 'you'], bank: ['BANK', 'ext'] },
+    at: { h: ['person', 'office', 115, 200], p: ['server', 'mine', 355, 105], b: ['bank', 'bank', 600, 205] },
+  },
+  ams: {
+    screen: { who: 'What the auditor sees', title: 'Audit issue #A-108', url: 'ams / issues' },
+    zones: { aud: ['AUDIT TEAM', 'user'], sys: ['AMS', 'you'], dept: ['DEPARTMENT', 'user'], comp: ['COMPLIANCE', 'user'] },
+    at: { a: ['person', 'aud', 105, 125], s: ['browser', 'sys', 330, 200], e: ['person', 'dept', 560, 100], c: ['person', 'comp', 620, 245] },
+  },
+  ticket: {
+    screen: { who: 'What staff see', title: 'Ticket #T-2041', url: 'tickets / 2041' },
+    zones: { staff: ['STAFF', 'user'], sys: ['TICKETING', 'you'], hod: ['HEAD OF DEPARTMENT', 'user'] },
+    at: { s: ['person', 'staff', 115, 210], t: ['browser', 'sys', 355, 110], h: ['person', 'hod', 600, 210] },
+  },
+  stock: {
+    screen: { who: 'What outlet staff see', title: 'Receiving · GRN 3381', url: 'handheld / receiving' },
+    zones: { out: ['AT THE OUTLET', 'user'], mine: ['MY SYSTEMS', 'you'] },
+    at: { o: ['scanner', 'out', 115, 205], w: ['server', 'mine', 355, 110], d: ['db', 'mine', 580, 215] },
+  },
+}

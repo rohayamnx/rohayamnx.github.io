@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react'
 import {
-  PROFILE, PROJECTS, KINDS, LAYERS, CATS, CAREER, DELTAS, SCALE, EDUCATION, CERTS, TOOLS,
+  PROFILE, PROJECTS, LAYERS, CATS, CAREER, DELTAS, SCALE, EDUCATION, CERTS, TOOLS, ROLES, STAGES, roleOf,
 } from './data'
+import Scene from './Scene'
 import './App.css'
 
 const reduced = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -13,31 +14,10 @@ const fmtDur = (m) => {
   return `${y ? y + 'y ' : ''}${r}m`
 }
 
-function useWidth(ref) {
-  const [w, setW] = useState(800)
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const ro = new ResizeObserver(() => setW(el.clientWidth))
-    ro.observe(el)
-    setW(el.clientWidth)
-    return () => ro.disconnect()
-  }, [ref])
-  return w
-}
-
 const go = (id) => document.getElementById(id)?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' })
 
 /* ---------------- icons ---------------- */
 const I = {
-  logo: (
-    <svg viewBox="0 0 48 48" aria-hidden="true">
-      <path d="M24 6 42 15 24 24 6 15Z" fill="var(--blue)" />
-      <path d="M6 22 24 31 42 22" fill="none" stroke="var(--blue)" strokeWidth="3.2" strokeLinejoin="round" />
-      <path d="M6 30 24 39 42 30" fill="none" stroke="var(--blue)" strokeWidth="3.2" strokeLinejoin="round" opacity=".55" />
-      <circle cx="24" cy="15" r="3" fill="var(--panel)" />
-    </svg>
-  ),
   search: <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>,
   sun: <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" /></svg>,
   moon: <svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z" /></svg>,
@@ -47,38 +27,28 @@ const I = {
   pause: <svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM14 5h4v14h-4z" fill="currentColor" stroke="none" /></svg>,
   prev: <svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6" /></svg>,
   reset: <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" /></svg>,
-  seq: <svg viewBox="0 0 24 24"><path d="M5 3v18M19 3v18M5 8h12M17 8l-2-2M17 8l-2 2M19 15H7M7 15l2-2M7 15l2 2" /></svg>,
-  net: <svg viewBox="0 0 24 24"><rect x="3" y="4" width="6" height="5" /><rect x="15" y="4" width="6" height="5" /><rect x="9" y="15" width="6" height="5" /><path d="M6 9v3h12V9M12 12v3" /></svg>,
+  next: <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></svg>,
+  mail: <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" /></svg>,
+  phone: <svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></svg>,
   copy: <svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="1" /><path d="M16 8V4H4v12h4" /></svg>,
 }
 
 /* ---------------- header ---------------- */
-function Header({ layer, setLayer, theme, setTheme, openPalette }) {
-  const L = LAYERS.find((l) => l.n === layer)
+function Header({ theme, setTheme, openPalette }) {
   return (
     <header className="top">
       <a className="brand" href="#top" aria-label="Rohaya Mohd Noor, home">
-        <span className="logo">{I.logo}</span>
+        <span className="logo" aria-hidden="true">RN</span>
         <span>
-          <b>ROHAYA <em>NOOR</em></b>
+          <b>ROHAYA <em>MOHD NOOR</em></b>
           <small>SENIOR SOFTWARE ENGINEER</small>
         </span>
       </a>
-      <div className="layersel">
-        <div className="ls-h"><span>STACK LAYER</span><span className="ls-name">{L ? L.name.toUpperCase() : 'ALL'}</span></div>
-        <div className="ls-b" role="group" aria-label="Filter by stack layer">
-          {[1, 2, 3, 4, 5, 6, 7].map((n) => (
-            <button key={n} className={layer === n ? 'on' : ''} aria-pressed={layer === n}
-              title={LAYERS.find((l) => l.n === n).name}
-              onClick={() => setLayer(layer === n ? null : n)}>{n}</button>
-          ))}
-        </div>
-      </div>
       <button className="search" onClick={openPalette}>
-        {I.search}<span>Search systems, skills…</span><kbd>Ctrl K</kbd>
+        {I.search}<span>Search projects, skills…</span><kbd>Ctrl K</kbd>
       </button>
       <nav className="nav" aria-label="Sections">
-        <a href="#career">Career</a><a href="#impact">Impact</a><a href="#stack">Stack</a><a href="#contact">Contact</a>
+        <a href="#explorer">Projects</a><a href="#career">Career</a><a href="#impact">Impact</a><a href="#skills">Skills</a><a href="#contact">Contact</a>
       </nav>
       <div className="status"><i />OPEN TO OFFERS<small>{PROFILE.availability}</small></div>
       <div className="themes" role="group" aria-label="Theme">
@@ -92,21 +62,21 @@ function Header({ layer, setLayer, theme, setTheme, openPalette }) {
 /* ---------------- hero ---------------- */
 function Hero() {
   const stats = [
-    { v: `${YEARS}+`, l: 'years shipping' },
-    { v: PROJECTS.length, l: 'systems in the explorer' },
+    { v: `${YEARS}+`, l: 'years building' },
+    { v: PROJECTS.length, l: 'systems shown below' },
     { v: '−80%', l: 'deployment time' },
     { v: '2', l: 'teams led' },
   ]
   return (
     <section className="hero" id="top">
       <div className="hero-id">
-        <p className="prompt"><span>$</span> whoami</p>
+        <p className="eyebrow">{PROFILE.title} · {PROFILE.location.replace(', Malaysia', '')}</p>
         <h1>{PROFILE.name}</h1>
-        <p className="role">{PROFILE.title} · {PROFILE.tagline}</p>
+        <p className="role">{PROFILE.tagline}</p>
         <p className="sum">{PROFILE.summary}</p>
         <div className="cta">
-          <a className="btn primary" href="#contact">Open a connection</a>
-          <a className="btn" href="#career">Run traceroute</a>
+          <a className="btn primary" href="#contact">Contact me</a>
+          <a className="btn" href="#career">View career</a>
         </div>
       </div>
       <dl className="hero-stats">
@@ -119,11 +89,11 @@ function Hero() {
 }
 
 /* ---------------- sidebar ---------------- */
-function Sidebar({ cat, setCat, pid, selectProject, layer, stepState, jumpStep }) {
+function Sidebar({ cat, setCat, pid, selectProject, layer, setLayer, stepState, jumpStep }) {
   const list = PROJECTS.filter((p) => cat === 'ALL' || p.cat === cat)
   return (
-    <aside className="panel side" aria-label="Systems built">
-      <h2 className="ptitle">SYSTEMS BUILT</h2>
+    <aside className="panel side" aria-label="Projects">
+      <h2 className="ptitle">PROJECTS</h2>
       <div className="tabs" role="tablist">
         {CATS.map((c) => (
           <button key={c} role="tab" aria-selected={cat === c} className={cat === c ? 'on' : ''} onClick={() => setCat(c)}>
@@ -131,6 +101,11 @@ function Sidebar({ cat, setCat, pid, selectProject, layer, stepState, jumpStep }
           </button>
         ))}
       </div>
+      {layer && (
+        <button className="filter" onClick={() => setLayer(null)}>
+          Using {LAYERS.find((l) => l.n === layer).name} <span aria-hidden="true">×</span><span className="sr">Clear filter</span>
+        </button>
+      )}
       <ul className="plist">
         {list.map((p) => {
           const sel = p.id === pid
@@ -150,7 +125,7 @@ function Sidebar({ cat, setCat, pid, selectProject, layer, stepState, jumpStep }
                       <li key={si} className={st}>
                         <button onClick={() => jumpStep(si)}>
                           <span className="sb">{st === 'done' ? I.check : si + 1}</span>
-                          <span className="pt"><b>{s.title.toUpperCase()}</b><small>{s.sub}</small></span>
+                          <span className="pt"><b>{s.title}</b><small>{s.sub}</small></span>
                         </button>
                       </li>
                     )
@@ -165,169 +140,68 @@ function Sidebar({ cat, setCat, pid, selectProject, layer, stepState, jumpStep }
   )
 }
 
-/* ---------------- sequence diagram ---------------- */
-function Sequence({ project, flat, idx, onPick }) {
-  const wrap = useRef(null)
-  const W = useWidth(wrap)
-  const n = project.actors.length
-  const narrow = W < 600
-  const padL = narrow ? 56 : 150, padR = narrow ? 46 : 90
-  const xs = project.actors.map((_, i) => padL + (i * (W - padL - padR)) / (n - 1))
-  const ax = Object.fromEntries(project.actors.map((a, i) => [a.id, xs[i]]))
+/* ---------------- story (centre panel) ---------------- */
+const dotOf = (stage, id) => ROLES[roleOf(stage, id)].c
 
-  const { rows, heads, H, first } = useMemo(() => {
-    let y = 18
-    const rows = [], heads = [], first = []
-    project.steps.forEach((s, si) => {
-      heads.push({ si, y, title: s.title })
-      first.push(rows.length)
-      y += 34
-      s.msgs.forEach(() => { rows.push(y); y += 54 })
-      y += 8
-    })
-    return { rows, heads, H: y + 16, first }
-  }, [project])
-
-  useEffect(() => {
-    const sc = wrap.current
-    if (!sc || idx < 0) return
-    const t = rows[idx]
-    if (t > sc.scrollTop + sc.clientHeight - 70 || t < sc.scrollTop + 30)
-      sc.scrollTo({ top: Math.max(0, t - 110), behavior: reduced ? 'auto' : 'smooth' })
-    if (idx === 0) sc.scrollTo({ top: 0 })
-  }, [idx, rows])
-
+function Story({ project, stage, flat, idx, lastOf, onActor, controls }) {
+  const m = flat[idx]
+  const curStep = m ? m.step : -1
+  const s = m ? project.steps[m.step] : null
+  const name = (id) => project.actors.find((a) => a.id === id).name
   return (
-    <div className="seq">
-      <div className={'actors' + (narrow ? ' narrow' : '')}>
-        {project.actors.map((a, i) => (
-          <div key={a.id} className="actor" style={{ left: xs[i], width: narrow ? Math.max(64, (W - padL - padR) / (n - 1) - 6) : undefined }}>
-            <b>{a.name}</b><small>{a.sub}</small>
+    <div className="story">
+      <div className="screenrow">
+        <div className="lbl"><span>{stage.screen.who}</span><span>{m ? `Step ${m.step + 1} of ${project.steps.length}` : 'Ready'}</span></div>
+        <div className="screen">
+          <div className="browser" aria-hidden="true">
+            <div className="bb"><i /><i /><i /><span>{stage.screen.url}</span></div>
+            <div className="bd">
+              <b>{stage.screen.title}</b>
+              <ul>
+                {project.steps.map((st, si) => {
+                  const state = si < curStep || (si === curStep && idx === lastOf[si]) ? 'd' : si === curStep ? 'a' : 'n'
+                  return <li key={si} className={state}><i>{state === 'd' && I.check}</i>{st.title}{state === 'a' ? '…' : ''}</li>
+                })}
+              </ul>
+            </div>
           </div>
-        ))}
+          <div className="cap" aria-live="polite">
+            {m ? (
+              <>
+                <b>{s.title}</b>
+                <p>{s.desc}</p>
+                <p className="who">
+                  <span className="rd" style={{ background: dotOf(stage, m.f) }} />{name(m.f)}
+                  <span className="arr">→</span>
+                  <span className="rd" style={{ background: dotOf(stage, m.t) }} />{name(m.t)}
+                </p>
+              </>
+            ) : (
+              <>
+                <b>{project.name}</b>
+                <p>{project.summary}</p>
+                <p className="who muted">Press play, or tap a step on the left.</p>
+              </>
+            )}
+          </div>
+        </div>
       </div>
-      <div className="seqscroll" ref={wrap}>
-        <svg width={W} height={H} role="img" aria-label={`Sequence diagram for ${project.name}`}>
-          <defs>
-            {Object.entries(KINDS).map(([k, v]) => (
-              <marker key={k} id={'ah-' + k} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                <path d="M0 0 10 5 0 10Z" style={{ fill: v.c }} />
-              </marker>
-            ))}
-          </defs>
-          {xs.map((x, i) => <line key={i} x1={x} x2={x} y1={0} y2={H} className="life" />)}
-          {heads.map((h) => (
-            <g key={h.si} className={'shead' + (first[h.si] <= idx ? ' on' : '')}>
-              <line x1={8} x2={W - 8} y1={h.y + 14} y2={h.y + 14} />
-              <text x={12} y={h.y + 18}>STEP {h.si + 1} · {h.title.toUpperCase()}</text>
-            </g>
-          ))}
-          {flat.map((m, i) => {
-            if (i > idx) return null
-            const x1 = ax[m.f], x2 = ax[m.t], y1 = rows[i] + 6, y2 = rows[i] + 34
-            const cur = i === idx
-            let ang = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI
-            if (x2 < x1) ang += 180
-            const c = KINDS[m.kind].c
-            const lw = m.label.length * 6.7 + 14
-            return (
-              <g key={project.id + i} className={'msg' + (cur ? ' cur' : '')} onClick={() => onPick(i)}>
-                <text x={10} y={y1 + 4} className="tno">#{i + 1}</text>
-                <circle cx={x1} cy={y1} r={3} style={{ fill: c }} />
-                <line x1={x1} y1={y1} x2={x2} y2={y2} pathLength="1" className="draw"
-                  style={{ stroke: c }} strokeWidth={cur ? 2.6 : 1.6} />
-                <line x1={x1} y1={y1} x2={x2} y2={y2} className="head" stroke="transparent"
-                  strokeWidth={cur ? 2.6 : 1.6} markerEnd={`url(#ah-${m.kind})`} />
-                <g transform={`translate(${(x1 + x2) / 2} ${(y1 + y2) / 2}) rotate(${ang})`}>
-                  {cur && <rect x={-lw / 2} y={-19} width={lw} height={17} rx={2} style={{ fill: c }} />}
-                  <text y={-6} textAnchor="middle" className={'lbl' + (cur ? ' on' : '')} style={{ fill: cur ? '#fff' : c }}>{m.label}</text>
-                </g>
-              </g>
-            )
-          })}
-        </svg>
-      </div>
-    </div>
-  )
-}
-
-/* ---------------- architecture view ---------------- */
-function Arch({ project, flat, idx }) {
-  const wrap = useRef(null)
-  const W = useWidth(wrap)
-  const H = 400
-  const n = project.actors.length
-  const bw = Math.max(92, Math.min(160, W / n - 22)), bh = 62
-  const xs = project.actors.map((_, i) => (W / n) * (i + 0.5))
-  const pos = Object.fromEntries(project.actors.map((a, i) => [a.id, i]))
-  const cy = H / 2 + 10
-  const path = (a, b) => {
-    const [i, j] = a < b ? [a, b] : [b, a]
-    const up = (j - i) % 2 === 1
-    const yEdge = up ? cy - bh / 2 : cy + bh / 2
-    const lift = 46 + (j - i - 1) * 46
-    return `M${xs[i]} ${yEdge} Q${(xs[i] + xs[j]) / 2} ${up ? yEdge - lift * 2 : yEdge + lift * 2} ${xs[j]} ${yEdge}`
-  }
-  const pairs = {}
-  flat.forEach((m, i) => {
-    const a = pos[m.f], b = pos[m.t]
-    const k = Math.min(a, b) + '-' + Math.max(a, b)
-    pairs[k] ??= { a: Math.min(a, b), b: Math.max(a, b), kind: null, count: 0 }
-    if (i <= idx) { pairs[k].kind = m.kind; pairs[k].count++ }
-  })
-  const cur = flat[idx]
-  const active = cur ? [pos[cur.f], pos[cur.t]] : []
-  return (
-    <div className="arch" ref={wrap}>
-      <svg width={W} height={H} role="img" aria-label={`Architecture of ${project.name}`}>
-        <defs>
-          <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
-            <path d="M24 0H0V24" fill="none" className="gridl" />
-          </pattern>
-        </defs>
-        <rect width={W} height={H} fill="url(#grid)" />
-        {Object.entries(pairs).map(([k, p]) => (
-          <path key={k} d={path(p.a, p.b)} className={'edge' + (p.kind ? ' on' : '')}
-            style={p.kind ? { stroke: KINDS[p.kind].c } : null} />
+      <div className="lbl stagelbl"><span>Behind the scenes</span><span className="legend-inline">
+        {[...new Set(project.actors.map((a) => roleOf(stage, a.id)))].map((r) => (
+          <span key={r}><span className="rd" style={{ background: ROLES[r].c }} />{ROLES[r].label}</span>
         ))}
-        {cur && (() => {
-          const a = pos[cur.f], b = pos[cur.t]
-          const d = path(a, b)
-          const rev = a > b
-          return (
-            <g key={'pk' + idx}>
-              <circle r="7" style={{ fill: KINDS[cur.kind].c }} className="packet">
-                <animateMotion dur={reduced ? '0.01s' : '0.9s'} fill="freeze" path={d}
-                  keyPoints={rev ? '1;0' : '0;1'} keyTimes="0;1" calcMode="linear" />
-              </circle>
-            </g>
-          )
-        })()}
-        {project.actors.map((a, i) => {
-          const on = active.includes(i)
-          return (
-            <g key={a.id} transform={`translate(${xs[i] - bw / 2} ${cy - bh / 2})`} className={'node' + (on ? ' on' : '')}>
-              <rect x="4" y="4" width={bw} height={bh} className="shadow" />
-              <rect width={bw} height={bh} className="box" style={on ? { stroke: KINDS[cur.kind].c } : null} />
-              <rect width={bw} height="5" style={{ fill: on ? KINDS[cur.kind].c : 'var(--line)' }} />
-              <text x={bw / 2} y={30} textAnchor="middle" className="nn">{a.name.length * 7.4 > bw - 8 ? a.name.slice(0, Math.floor((bw - 8) / 7.4) - 1) + '…' : a.name}</text>
-              <text x={bw / 2} y={48} textAnchor="middle" className="ns">{a.sub}</text>
-            </g>
-          )
-        })}
-      </svg>
-      {cur && (
-        <p className="archcap" style={{ '--c': KINDS[cur.kind].c }}>
-          <span className="tag">{KINDS[cur.kind].label}</span>
-          {project.actors[pos[cur.f]].name} → {project.actors[pos[cur.t]].name}: <b>{cur.label}</b>
-        </p>
-      )}
+      </span></div>
+      <div className="stage">
+        <Scene project={project} stage={stage} flat={flat} idx={idx} onPick={onActor} />
+      </div>
+      {controls}
+      <span className="sr">{m ? `${name(m.f)} to ${name(m.t)}: ${m.label}` : ''}</span>
     </div>
   )
 }
 
 /* ---------------- details ---------------- */
-function Details({ project, flat, idx, panel, setPanel }) {
+function Details({ project, stage, flat, idx, panel, setPanel }) {
   const m = flat[idx]
   const over = panel === 'overview' || !m
   const s = m ? project.steps[m.step] : null
@@ -335,7 +209,7 @@ function Details({ project, flat, idx, panel, setPanel }) {
   return (
     <aside className="panel det" aria-live="polite">
       <div className="dhead">
-        <h2 className="ptitle">{over ? 'PROJECT' : 'STEP DETAILS'}</h2>
+        <h2 className="ptitle">{over ? 'ABOUT' : 'STEP DETAILS'}</h2>
         {m && (
           <button className="ghost" onClick={() => setPanel(over ? 'step' : 'overview')}>
             {over ? 'STEP ›' : '‹ OVERVIEW'}
@@ -350,7 +224,7 @@ function Details({ project, flat, idx, panel, setPanel }) {
           <p className="txt">{project.summary}</p>
           <div className="impact"><b>{project.impact.value}</b><span>{project.impact.label}</span></div>
           <div className="chips">{project.stack.map((t) => <span key={t}>{t}</span>)}</div>
-          <p className="layers">LAYERS {project.layers.slice().sort((a, b) => b - a).map((l) => `L${l}`).join(' · ')}</p>
+          <p className="layers">SKILLS · {project.layers.slice().sort((a, b) => b - a).map((l) => LAYERS.find((x) => x.n === l).name).join(' · ')}</p>
         </div>
       ) : (
         <div className="dbody">
@@ -358,10 +232,10 @@ function Details({ project, flat, idx, panel, setPanel }) {
           <h3 className="big">{s.title}</h3>
           <p className="lead">{s.sub}</p>
           <p className="txt">{s.desc}</p>
-          <div className="pcard" style={{ '--c': KINDS[m.kind].c }}>
-            <div><span className="tag">{KINDS[m.kind].label.toUpperCase()}</span>{name(m.f).toUpperCase()} → {name(m.t).toUpperCase()}</div>
+          <div className="pcard" style={{ '--c': dotOf(stage, m.f) }}>
+            <div>{name(m.f)} → {name(m.t)}</div>
             <code>{m.label}</code>
-            <small>MESSAGE {idx + 1} OF {flat.length} · {m.info}</small>
+            <small>{m.info} · action {idx + 1} of {flat.length}</small>
           </div>
           <dl className="kv">
             {project.kv.map(([k, v]) => <div key={k}><dt>{k.toUpperCase()}</dt><dd>{v}</dd></div>)}
@@ -372,8 +246,31 @@ function Details({ project, flat, idx, panel, setPanel }) {
   )
 }
 
-/* ---------------- packet flow ---------------- */
-function Flow({ project, flat, idx, setIdx, playing, setPlaying, speed, setSpeed, reset }) {
+/* ---------------- what happens ---------------- */
+function Controls({ flat, idx, setIdx, playing, setPlaying, speed, setSpeed, reset, project, lastOf, jumpStep }) {
+  const curStep = flat[idx]?.step ?? -1
+  return (
+    <div className="ctrls">
+      <button className="cb" aria-label="Previous action" onClick={() => { setPlaying(false); setIdx((i) => Math.max(-1, i - 1)) }}>{I.prev}</button>
+      <button className="cb primary" onClick={() => setPlaying(!playing)}>{playing ? I.pause : I.play}{playing ? 'PAUSE' : 'PLAY'}</button>
+      <button className="cb" aria-label="Next action" onClick={() => { setPlaying(false); setIdx((i) => Math.min(flat.length - 1, i + 1)) }}>{I.next}</button>
+      <div className="prog" role="group" aria-label="Jump to step">
+        {project.steps.map((st, si) => (
+          <button key={si} title={st.title} aria-label={`Step ${si + 1}: ${st.title}`}
+            className={lastOf[si] <= idx ? 'd' : si === curStep ? 'a' : ''} onClick={() => jumpStep(si)} />
+        ))}
+      </div>
+      <button className="cb" onClick={reset}>{I.reset}<span className="hide-s">RESTART</span></button>
+      <label className="speed"><span className="sr">Speed</span>
+        <select value={speed} onChange={(e) => setSpeed(+e.target.value)}>
+          {[0.5, 1, 2, 3].map((s) => <option key={s} value={s}>{s}×</option>)}
+        </select>
+      </label>
+    </div>
+  )
+}
+
+function Flow({ project, stage, flat, idx, setIdx, setPlaying }) {
   const sc = useRef(null)
   useEffect(() => {
     const el = sc.current
@@ -384,57 +281,45 @@ function Flow({ project, flat, idx, setIdx, playing, setPlaying, speed, setSpeed
       if (top > el.scrollTop + el.clientHeight - 40 || top < el.scrollTop + 30) el.scrollTo({ top: top - 80 })
     } else el.scrollTo({ top: 0 })
   }, [idx])
-  const used = [...new Set(flat.map((m) => m.kind))]
+  const used = [...new Set(project.actors.map((a) => roleOf(stage, a.id)))]
   const name = (id) => project.actors.find((a) => a.id === id).name
   return (
-    <section className="panel flow" aria-label="Packet flow">
+    <section className="panel flow" aria-label="What happens, step by step">
       <div className="fhead">
-        <h2 className="ptitle">PACKET FLOW</h2>
+        <h2 className="ptitle">WHAT HAPPENS, STEP BY STEP</h2>
         <ul className="legend">
-          {used.map((k) => <li key={k} style={{ '--c': KINDS[k].c }}>{KINDS[k].label}</li>)}
+          {used.map((r) => <li key={r} style={{ '--c': ROLES[r].c }}>{ROLES[r].label}</li>)}
           <li className="note">Illustrative flow</li>
         </ul>
-        <div className="ctrls">
-          <label className="speed"><span className="sr">Speed</span>
-            <select value={speed} onChange={(e) => setSpeed(+e.target.value)}>
-              {[0.5, 1, 2, 3].map((s) => <option key={s} value={s}>{s}×</option>)}
-            </select>
-          </label>
-          <button className="cb" aria-label="Previous message" onClick={() => { setPlaying(false); setIdx((i) => Math.max(-1, i - 1)) }}>{I.prev}</button>
-          <button className="cb primary" onClick={() => setPlaying(!playing)}>{playing ? I.pause : I.play}{playing ? 'PAUSE' : 'PLAY'}</button>
-          <button className="cb" onClick={() => { setPlaying(false); setIdx((i) => Math.min(flat.length - 1, i + 1)) }}>STEP</button>
-          <button className="cb" onClick={reset}>{I.reset}RESET</button>
-        </div>
       </div>
       <div className="tscroll" ref={sc}>
         <table className="ftable stack">
-          <thead><tr><th>NO.</th><th>STEP</th><th>SOURCE</th><th>DESTINATION</th><th>KIND</th><th>MESSAGE</th><th>DETAIL</th></tr></thead>
+          <thead><tr><th>NO.</th><th>STEP</th><th>FROM</th><th>TO</th><th>WHAT HAPPENS</th><th>DETAIL</th></tr></thead>
           <tbody>
             {flat.slice(0, idx + 1).map((m, i) => (
               <tr key={i} className={i === idx ? 'cur' : ''} onClick={() => { setPlaying(false); setIdx(i) }}>
-                <td data-l="No."><span className="no" style={{ background: KINDS[m.kind].c }}>{i + 1}</span></td>
+                <td data-l="No."><span className="no" style={{ background: dotOf(stage, m.f) }}>{i + 1}</span></td>
                 <td data-l="Step">{project.steps[m.step].title}</td>
-                <td data-l="Source">{name(m.f)}</td>
-                <td data-l="Destination">{name(m.t)}</td>
-                <td data-l="Kind"><span style={{ color: KINDS[m.kind].c }}>●</span> {KINDS[m.kind].label}</td>
-                <td data-l="Message">{m.label}</td>
-                <td data-l="Detail" className="muted">{m.info}</td>
+                <td data-l="From"><span className="rd" style={{ background: dotOf(stage, m.f) }} />{name(m.f)}</td>
+                <td data-l="To"><span className="rd" style={{ background: dotOf(stage, m.t) }} />{name(m.t)}</td>
+                <td data-l="What happens">{m.info}</td>
+                <td data-l="Detail" className="muted code">{m.label}</td>
               </tr>
             ))}
           </tbody>
         </table>
-        {idx < 0 && <p className="empty">Press PLAY or STEP to trace <b>{project.name}</b>, or click any step on the left.</p>}
+        {idx < 0 && <p className="empty">Press PLAY to watch <b>{project.name}</b> step by step, or tap any step on the left.</p>}
       </div>
     </section>
   )
 }
 
 /* ---------------- sections ---------------- */
-function SectionHead({ id, title, cmd }) {
+function SectionHead({ id, title, note }) {
   return (
     <div className="sh">
       <h2 id={id + '-h'}>{title}</h2>
-      <p className="prompt"><span>$</span> {cmd}</p>
+      <p className="shnote">{note}</p>
     </div>
   )
 }
@@ -445,7 +330,7 @@ function Career() {
   const max = Math.max(...spans)
   return (
     <section className="band" id="career" aria-labelledby="career-h">
-      <SectionHead id="career" title="TRACEROUTE · CAREER" cmd={`traceroute rohaya.dev — ${CAREER.length} hops, ${YEARS}+ years`} />
+      <SectionHead id="career" title="CAREER" note={`${CAREER.length} roles · ${YEARS}+ years`} />
       <ol className="trace">
         {CAREER.map((c, i) => (
           <li key={c.org} className={open === i ? 'open' : ''}>
@@ -468,10 +353,10 @@ function Career() {
 function Impact() {
   return (
     <section className="band alt" id="impact" aria-labelledby="impact-h">
-      <SectionHead id="impact" title="BENCHMARKS · IMPACT" cmd="cat results.log | sort -r" />
+      <SectionHead id="impact" title="IMPACT" note="What changed after each system shipped" />
       <div className="impact-grid">
         <div className="deltas">
-          <h3 className="sub">PERFORMANCE DELTAS</h3>
+          <h3 className="sub">WHAT IMPROVED</h3>
           {DELTAS.map((d) => (
             <div className="delta" key={d.label}>
               <div className="dl"><b>{d.label}</b><small>{d.note}</small></div>
@@ -491,24 +376,23 @@ function Impact() {
   )
 }
 
-function Stack({ layer, setLayer }) {
+function Skills({ layer, setLayer }) {
   return (
-    <section className="band" id="stack" aria-labelledby="stack-h">
-      <SectionHead id="stack" title="STACK · 7 LAYERS" cmd="show stack --layers  (click a layer to filter the explorer)" />
-      <ol className="osi">
+    <section className="band" id="skills" aria-labelledby="skills-h">
+      <SectionHead id="skills" title="SKILLS" note="Tap a group to highlight the projects that use it" />
+      <ul className="skills">
         {LAYERS.map((l) => {
           const count = PROJECTS.filter((p) => p.layers.includes(l.n)).length
           return (
             <li key={l.n} className={layer === l.n ? 'on' : ''}>
               <button onClick={() => { setLayer(layer === l.n ? null : l.n); if (layer !== l.n) go('explorer') }} aria-pressed={layer === l.n}>
-                <span className="ln">L{l.n}</span>
-                <span className="lname"><b>{l.name.toUpperCase()}</b><small>{count} system{count === 1 ? '' : 's'}</small></span>
+                <span className="lname"><b>{l.name}</b><small>{count} project{count === 1 ? '' : 's'}</small></span>
                 <span className="litems">{l.items.map((t) => <span key={t}>{t}</span>)}</span>
               </button>
             </li>
           )
         })}
-      </ol>
+      </ul>
       <p className="tools"><b>ALSO USE</b> {TOOLS.join(' · ')}</p>
     </section>
   )
@@ -520,7 +404,7 @@ function Education() {
   )
   return (
     <section className="band alt" id="education" aria-labelledby="education-h">
-      <SectionHead id="education" title="CREDENTIALS" cmd="ls ~/education ~/certs" />
+      <SectionHead id="education" title="EDUCATION & CERTIFICATES" note="UiTM · Alibaba Cloud" />
       <div className="edu">
         <div><h3 className="sub">EDUCATION</h3><ul className="cards">{EDUCATION.map((x) => <Card key={x.title} x={x} />)}</ul></div>
         <div><h3 className="sub">COURSES & CERTIFICATIONS</h3><ul className="cards">{CERTS.map((x) => <Card key={x.title} x={x} />)}</ul></div>
@@ -530,35 +414,18 @@ function Education() {
 }
 
 function Contact({ copy }) {
-  const [st, setSt] = useState(0)
-  const connect = () => {
-    if (st > 0 && st < 3) return
-    setSt(1)
-    const d = reduced ? 0 : 550
-    setTimeout(() => setSt(2), d)
-    setTimeout(() => setSt(3), d * 2)
-  }
-  const lines = [
-    { k: 'SYN', dir: 'r', who: 'You → Rohaya', c: 'var(--blue)' },
-    { k: 'SYN-ACK', dir: 'l', who: 'Rohaya → You', c: 'var(--green)' },
-    { k: 'ACK', dir: 'r', who: 'You → Rohaya', c: 'var(--green)' },
-  ]
   return (
     <section className="band contact" id="contact" aria-labelledby="contact-h">
-      <SectionHead id="contact" title="OPEN A CONNECTION" cmd="nc rohaya 443" />
+      <SectionHead id="contact" title="GET IN TOUCH" note={`Open to offers · ${PROFILE.availability}`} />
       <div className="cgrid">
         <div className="hs">
-          <div className="ends"><span>YOU</span><span>ROHAYA</span></div>
-          {lines.map((l, i) => (
-            <div key={l.k} className={'hl ' + l.dir + (st > i ? ' on' : '')} style={{ '--c': l.c }}>
-              <i /><span>{l.k}</span>
-            </div>
-          ))}
-          <button className={'btn primary wide' + (st === 3 ? ' ok' : '')} onClick={connect}>
-            {st === 3 ? 'CONNECTION ESTABLISHED' : st ? 'HANDSHAKING…' : 'ESTABLISH CONNECTION'}
-          </button>
+          <p>Looking for someone to build or rescue an ERP, connect a system to LHDN e-Invoice, AutoCount or a bank, or put deployments on autopilot? Let’s talk.</p>
+          <div className="cta">
+            <a className="btn primary" href={`mailto:${PROFILE.email}`}>{I.mail}Email me</a>
+            <a className="btn" href={`tel:${PROFILE.phoneHref}`}>{I.phone}Call</a>
+          </div>
         </div>
-        <dl className={'conn' + (st === 3 ? ' live' : '')}>
+        <dl className="conn">
           <div><dt>EMAIL</dt><dd><a href={`mailto:${PROFILE.email}`}>{PROFILE.email}</a>
             <button className="mini" onClick={() => copy(PROFILE.email, 'Email copied')}>{I.copy}Copy</button></dd></div>
           <div><dt>PHONE</dt><dd><a href={`tel:${PROFILE.phoneHref}`}>{PROFILE.phone}</a>
@@ -588,7 +455,7 @@ function Palette({ items, onClose }) {
     <div className="scrim" onMouseDown={onClose}>
       <div className="pal" role="dialog" aria-label="Search" onMouseDown={(e) => e.stopPropagation()}>
         <div className="pin">{I.search}
-          <input autoFocus value={q} placeholder="Search systems, sections, skills…" onChange={(e) => { setQ(e.target.value); setI(0) }} onKeyDown={onKey} />
+          <input autoFocus value={q} placeholder="Search projects, sections, skills…" onChange={(e) => { setQ(e.target.value); setI(0) }} onKeyDown={onKey} />
           <kbd>ESC</kbd>
         </div>
         <ul>
@@ -619,18 +486,22 @@ export default function App() {
     try { localStorage.setItem('rmn-theme', theme) } catch { /* ignore */ }
   }, [theme])
 
-  const [pid, setPid] = useState('einvoice')
+  // ?p=<project id> opens a project directly, so a story can be shared as a link
+  const [pid, setPid] = useState(() => {
+    const q = new URLSearchParams(location.search).get('p')
+    return PROJECTS.some((p) => p.id === q) ? q : 'einvoice'
+  })
   const [cat, setCat] = useState('ALL')
   const [layer, setLayer] = useState(null)
   const [idx, setIdx] = useState(-1)
   const [playing, setPlaying] = useState(!reduced)
   const [speed, setSpeed] = useState(1)
-  const [view, setView] = useState('seq')
   const [panel, setPanel] = useState('step')
   const [pal, setPal] = useState(false)
   const [toast, setToast] = useState('')
 
   const project = PROJECTS.find((p) => p.id === pid)
+  const stage = STAGES[pid]
   const flat = useMemo(() => project.steps.flatMap((s, si) => s.msgs.map((m) => ({ ...m, step: si }))), [project])
   const lastOf = useMemo(() => {
     const r = []
@@ -666,10 +537,10 @@ export default function App() {
   }
 
   const items = useMemo(() => [
-    ...PROJECTS.map((p) => ({ group: 'SYSTEM', label: p.name, hint: p.sub + ' · ' + p.stack.join(' '), run: () => { selectProject(p.id); setCat('ALL'); go('explorer') } })),
-    ...[['career', 'Career traceroute', 'experience jobs'], ['impact', 'Impact benchmarks', 'metrics results'], ['stack', 'Stack by layer', 'skills'], ['education', 'Credentials', 'education certifications uitm alibaba'], ['contact', 'Contact', 'email phone hire']]
+    ...PROJECTS.map((p) => ({ group: 'PROJECT', label: p.name, hint: p.sub + ' · ' + p.stack.join(' '), run: () => { selectProject(p.id); setCat('ALL'); go('explorer') } })),
+    ...[['career', 'Career', 'experience jobs'], ['impact', 'Impact', 'metrics results'], ['skills', 'Skills', 'stack tools'], ['education', 'Education & certificates', 'education certifications uitm alibaba'], ['contact', 'Contact', 'email phone hire']]
       .map(([id, label, hint]) => ({ group: 'SECTION', label, hint, run: () => go(id) })),
-    ...LAYERS.map((l) => ({ group: 'LAYER', label: `L${l.n} · ${l.name}`, hint: l.items.join(' '), run: () => { setLayer(l.n); go('explorer') } })),
+    ...LAYERS.map((l) => ({ group: 'SKILLS', label: l.name, hint: l.items.join(' '), run: () => { setLayer(l.n); go('explorer') } })),
     { group: 'ACTION', label: 'Copy email', hint: PROFILE.email, run: () => copy(PROFILE.email, 'Email copied') },
     { group: 'ACTION', label: 'Toggle theme', hint: 'light dark', run: () => setTheme((t) => (t === 'dark' ? 'light' : 'dark')) },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -687,28 +558,30 @@ export default function App() {
 
   return (
     <div className="shell">
-      <Header layer={layer} setLayer={setLayer} theme={theme} setTheme={setTheme} openPalette={() => setPal(true)} />
+      <Header theme={theme} setTheme={setTheme} openPalette={() => setPal(true)} />
       <Hero />
       <main className="explorer" id="explorer">
-        <Sidebar cat={cat} setCat={setCat} pid={pid} selectProject={selectProject} layer={layer} stepState={stepState} jumpStep={jumpStep} />
-        <section className="panel center" aria-label="Diagram">
+        <Sidebar cat={cat} setCat={setCat} pid={pid} selectProject={selectProject} layer={layer} setLayer={setLayer} stepState={stepState} jumpStep={jumpStep} />
+        <section className="panel center" aria-label="Story">
           <div className="ctool">
-            <div className="seg" role="tablist">
-              <button role="tab" aria-selected={view === 'arch'} className={view === 'arch' ? 'on' : ''} onClick={() => setView('arch')}>{I.net}ARCHITECTURE</button>
-              <button role="tab" aria-selected={view === 'seq'} className={view === 'seq' ? 'on' : ''} onClick={() => setView('seq')}>{I.seq}SEQUENCE</button>
-            </div>
-            <p className="cnote"><b>{project.name}</b> · {project.org}</p>
+            <p className="ctitle">STORY</p>
+            <p className="cnote"><b>{project.name}</b> · {project.org} · {project.period}</p>
           </div>
-          {view === 'seq'
-            ? <Sequence project={project} flat={flat} idx={idx} onPick={(i) => { setPlaying(false); setIdx(i); setPanel('step') }} />
-            : <Arch project={project} flat={flat} idx={idx} />}
+          <Story project={project} stage={stage} flat={flat} idx={idx} lastOf={lastOf}
+            onActor={(id) => {
+              const i = flat.findIndex((m, k) => k > idx && (m.f === id || m.t === id))
+              const j = i >= 0 ? i : flat.findIndex((m) => m.f === id || m.t === id)
+              if (j >= 0) { setPlaying(false); setIdx(j); setPanel('step') }
+            }}
+            controls={<Controls flat={flat} idx={idx} setIdx={(f) => { setIdx(f); setPanel('step') }} playing={playing} setPlaying={setPlaying}
+              speed={speed} setSpeed={setSpeed} reset={reset} project={project} lastOf={lastOf} jumpStep={jumpStep} />} />
         </section>
-        <Details project={project} flat={flat} idx={idx} panel={panel} setPanel={setPanel} />
-        <Flow project={project} flat={flat} idx={idx} setIdx={(f) => { setIdx(f); setPanel('step') }} playing={playing} setPlaying={setPlaying} speed={speed} setSpeed={setSpeed} reset={reset} />
+        <Details project={project} stage={stage} flat={flat} idx={idx} panel={panel} setPanel={setPanel} />
+        <Flow project={project} stage={stage} flat={flat} idx={idx} setIdx={(f) => { setIdx(f); setPanel('step') }} setPlaying={setPlaying} />
       </main>
       <Career />
       <Impact />
-      <Stack layer={layer} setLayer={setLayer} />
+      <Skills layer={layer} setLayer={setLayer} />
       <Education />
       <Contact copy={copy} />
       <footer className="foot">
