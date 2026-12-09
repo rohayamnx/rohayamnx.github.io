@@ -2,10 +2,9 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 
-// base "./" makes the built site work from any address
-// (for example https://username.github.io/my-portfolio/)
+// served from the root of https://rohayamnx.github.io/
 export default defineConfig({
-  base: './',
+  base: '/',
   plugins: [react(), viteSingleFile()],
   build: { assetsInlineLimit: 100000000 },
 })
