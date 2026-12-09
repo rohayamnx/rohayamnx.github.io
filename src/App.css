@@ -65,6 +65,9 @@ kbd { font: 600 11px var(--mono); border: 1px solid var(--line); padding: 2px 6p
 /* ---------- hero ---------- */
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 14px; padding: 16px 0 14px; align-items: stretch; }
 .hero-id { background: var(--panel); border: 1px solid var(--line); padding: 22px 28px; position: relative; overflow: hidden; border-radius: var(--r); }
+/* faint diagonal hatch in the corner, as on the original site */
+.hero-id::after { content: ''; position: absolute; right: -40px; top: -40px; width: 260px; height: 260px; background: repeating-linear-gradient(135deg, transparent 0 10px, color-mix(in srgb, var(--blue) 7%, transparent) 10px 11px); border-radius: 50%; pointer-events: none; }
+.hero-id > * { position: relative; z-index: 1; }
 .eyebrow { margin: 0; font: 700 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--rose); }
 .hero h1 { margin: 6px 0 4px; font: 700 clamp(32px, 3.6vw, 48px)/1.02 var(--hd); letter-spacing: .02em; text-transform: uppercase; text-wrap: balance; }
 .role { margin: 0; color: var(--blue); font-weight: 600; font-size: 14px; }
@@ -156,7 +159,16 @@ kbd { font: 600 11px var(--mono); border: 1px solid var(--line); padding: 2px 6p
 .stagelbl { padding: 14px 16px 0; margin: 0; }
 .legend-inline { display: flex; flex-wrap: wrap; gap: 4px 12px; letter-spacing: .02em; text-transform: none; font-weight: 600; }
 .legend-inline > span { display: inline-flex; align-items: center; }
-.stage { flex: 1; min-height: 0; padding: 4px 10px 6px; display: flex; }
+.stage { flex: 1; min-height: 0; padding: 4px 10px 6px; display: flex; position: relative; }
+/* faint isometric grid behind the scene */
+.stage::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+  --g: color-mix(in srgb, var(--blue) 9%, transparent);
+  background:
+    repeating-linear-gradient(60deg, transparent 0 27px, var(--g) 27px 28px),
+    repeating-linear-gradient(-60deg, transparent 0 27px, var(--g) 27px 28px),
+    repeating-linear-gradient(90deg, transparent 0 63px, color-mix(in srgb, var(--blue) 5%, transparent) 63px 64px);
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse at center, #000 55%, transparent 100%); }
+.stage > svg { position: relative; }
 .scene { width: 100%; height: 100%; display: block; overflow: visible; stroke: none; }
 .zl { font: 700 9.5px var(--mono); letter-spacing: .1em; fill: var(--muted); paint-order: stroke; stroke: var(--panel); stroke-width: 3px; }
 .link { fill: none; stroke-width: 4; stroke-linecap: round; }
