@@ -6,7 +6,7 @@ export const PROFILE = {
   title: 'Senior Software Engineer',
   tagline: 'ERP platforms, government & accounting integrations, and cloud delivery pipelines',
   summary:
-    'I design, build and run business systems end to end: multi-client ERP, HR and payroll, POS data, and the integrations that connect them to LHDN e-Invoice, AutoCount and banks. I lead a unit of two teams with Kanban and ship through GitLab CI/CD, Docker and Kubernetes.',
+    'I design, build and run business systems end to end: multi-client ERP, HR and payroll, POS data, and the integrations that connect them to LHDN e-Invoice, AutoCount and banks, and the .NET 8 staff and login hub behind a company’s internal systems. I have led a unit of two teams with Kanban and ship through GitLab CI/CD, Docker and Kubernetes.',
   email: 'rohayamnx@gmail.com',
   phone: '+60 17 800 8823',
   phoneHref: '+60178008823',
@@ -98,7 +98,7 @@ export const PROJECTS = [
   {
     id: 'staffhub', cat: 'INTEGRATION', layers: [6, 5, 4, 3, 1],
     name: 'StaffHub', sub: 'One staff record, one login for every internal system',
-    org: 'ISUZU HICOM Malaysia', period: 'Current', role: 'Design + build',
+    org: 'ISUZU HICOM Malaysia', period: '2025 – present', role: 'Design + build',
     summary: 'Every internal system (MIS, HR, eClinic) kept its own staff list and its own login, so records drifted and staff juggled accounts. StaffHub keeps one central record of every employee and is the shared login hub: connected systems ask it to check staff against Active Directory or Azure AD and to read up-to-date staff, dependent and approval data.',
     impact: { value: '1', label: 'staff record and login for every internal system' },
     stack: ['.NET 8', 'ASP.NET Core', 'EF Core', 'SQL Server', 'Active Directory', 'Azure AD', 'Tailwind CSS', 'Alpine.js'],
@@ -157,7 +157,7 @@ export const PROJECTS = [
   {
     id: 'erp', cat: 'ERP', layers: [7, 6, 5, 3],
     name: 'Multi-client ERP', sub: 'Rebuilt from a single-client design',
-    org: 'Allied Protocol', period: '2017 – present', role: 'Team lead · architecture',
+    org: 'Allied Protocol', period: '2017 – 2025', role: 'Team lead · architecture',
     summary: 'The old ERP could only serve one client (TMG). I led the team that rebuilt it from scratch to serve many clients from a shared database, with user account control (UAC) and a new database architecture.',
     impact: { value: '+80%', label: 'efficiency versus the old system' },
     stack: ['PHP', 'MySQL', 'UAC', 'Kanban'],
@@ -193,7 +193,7 @@ export const PROJECTS = [
   {
     id: 'autocount', cat: 'INTEGRATION', layers: [5, 4, 1],
     name: 'ERP → AutoCount Sync', sub: 'Accounting without re-keying',
-    org: 'Allied Protocol', period: '2017 – present', role: 'Integration design',
+    org: 'Allied Protocol', period: '2017 – 2025', role: 'Integration design',
     summary: 'Prepared the integration that sends data transactions from the TMG ERP into the AutoCount accounting system through APIs, removing manual entry and speeding up month-end work.',
     impact: { value: '0', label: 'manual re-keying into accounting' },
     stack: ['PHP', 'REST APIs', 'Cron jobs'],
@@ -221,7 +221,7 @@ export const PROJECTS = [
   {
     id: 'pos', cat: 'ERP', layers: [3, 5],
     name: 'POS Data Consolidation', sub: '~80 outlets in one database',
-    org: 'Allied Protocol', period: '2017 – present', role: 'Database design',
+    org: 'Allied Protocol', period: '2017 – 2025', role: 'Database design',
     summary: 'Designed and implemented a consolidated database for raw data from POS counters, organised by outlet, counter and date. It streamlined storage and reporting for nearly 80 TMG outlets.',
     impact: { value: '~80', label: 'outlets consolidated' },
     stack: ['MySQL', 'PHP'],
@@ -250,7 +250,7 @@ export const PROJECTS = [
   {
     id: 'bio', cat: 'INTEGRATION', layers: [4, 5, 3],
     name: 'Biometric → HR & Payroll', sub: '100 devices, no 3rd-party software',
-    org: 'Allied Protocol', period: '2017 – present', role: 'Integration + HR system',
+    org: 'Allied Protocol', period: '2017 – 2025', role: 'Integration + HR system',
     summary: 'Built the integration that brings biometric attendance data into the HR system across 100 devices, cutting cost by removing third-party software. Time attendance and payroll are calculated automatically, in line with government standards.',
     impact: { value: '100', label: 'biometric devices integrated' },
     stack: ['PHP', 'MySQL', 'Device integration'],
@@ -275,7 +275,7 @@ export const PROJECTS = [
   {
     id: 'cicd', cat: 'DEVOPS', layers: [2, 1],
     name: 'Cloud CI/CD Pipeline', sub: '8 projects, 80% faster deploys',
-    org: 'Allied Protocol', period: '2017 – present', role: 'DevOps automation',
+    org: 'Allied Protocol', period: '2017 – 2025', role: 'DevOps automation',
     summary: 'Automated and streamlined deployment of 8 cloud-based projects using GitLab CI/CD, Docker and Kubernetes, cutting deployment time by 80%.',
     impact: { value: '−80%', label: 'deployment time across 8 projects' },
     stack: ['GitLab CI/CD', 'Docker', 'Kubernetes', 'Alibaba Cloud'],
@@ -310,7 +310,7 @@ export const PROJECTS = [
   {
     id: 'servers', cat: 'DEVOPS', layers: [1, 3],
     name: 'On-prem Ubuntu Servers', sub: '10 client environments',
-    org: 'Allied Protocol', period: '2017 – present', role: 'Server setup & ops',
+    org: 'Allied Protocol', period: '2017 – 2025', role: 'Server setup & ops',
     summary: 'Configured and maintained 10 on-premises Ubuntu server environments for clients, setting up Apache, PHP and MySQL. Ran daily database backups to the client’s NAS for reliable recovery.',
     impact: { value: '10', label: 'client servers configured & maintained' },
     stack: ['Ubuntu', 'Apache', 'PHP', 'MySQL', 'Cron'],
@@ -466,7 +466,16 @@ export const PROJECTS = [
 // Newest first, worded as in the résumé.
 export const CAREER = [
   {
-    org: 'Allied Protocol Sdn Bhd', role: 'Unit Team Leader', from: [2017, 8], to: null, period: 'Sep 2017 – present',
+    org: 'ISUZU HICOM Malaysia Sdn Bhd', role: 'Software Developer', from: [2025, 7], to: null, period: 'Aug 2025 – present',
+    points: [
+      'Built StaffHub, the central staff information and login service: one record of every employee (department, designation, section, job grade, contacts and dependents) used by MIS, HR, eClinic and other internal systems.',
+      'Made StaffHub the shared login hub: connected systems sign staff in against the company Active Directory (LDAP) or Azure AD (OAuth 2.0 with Microsoft Graph), and administrators can switch between the two live with no downtime or code changes.',
+      'Added API client and API key management with allowed origins, per-form approval flows, role-based permissions, request logging and rate limiting.',
+      'Built on .NET 8 with clean architecture: an ASP.NET Core MVC admin portal (Tailwind CSS, Alpine.js) and a REST API with Swagger, sharing one SQL Server database through Entity Framework Core.',
+    ],
+  },
+  {
+    org: 'Allied Protocol Sdn Bhd', role: 'Unit Team Leader', from: [2017, 8], to: [2025, 7], period: 'Sep 2017 – Aug 2025',
     points: [
       'Unit Team Leader over two teams, one on POS development and one on ERP systems: team coordination, project execution and delivery of both systems.',
       'Built the front end of an e-Invoice system that integrates with Malaysia’s LHDN platform, letting buyers submit POS receipts as invoices. React.js, Docker and Kubernetes.',
