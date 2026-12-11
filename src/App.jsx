@@ -348,7 +348,7 @@ function Career() {
       <SectionHead id="career" title="CAREER" note={`${CAREER.length} roles · ${YEARS}+ years`} />
       <ol className="trace">
         {CAREER.map((c, i) => (
-          <li key={c.org} className={open === i ? 'open' : ''}>
+          <li key={c.org + c.period} className={open === i ? 'open' : ''}>
             <button onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i}>
               <span className="hop">{i + 1}</span>
               <span className="host"><b>{c.org}</b><small>{c.role}</small></span>
